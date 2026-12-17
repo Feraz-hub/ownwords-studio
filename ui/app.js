@@ -269,7 +269,7 @@ function updateDraftInfo() {
   const count = words(d.text).length;
   const limit = $("ai-model").value === BROWSER_MODEL ? 1500 : 4000;
   $("word-count").textContent = count + (count === 1 ? " word" : " words") +
-    " · " + (d.text.length > limit ? (d.text.length - limit) + " characters over limit" :
+    " · " + (d.text.length > limit ? (d.text.length - limit) + (d.text.length === limit + 1 ? " character over limit" : " characters over limit") :
       d.text.length + "/" + limit + " characters");
   $("baseline-hint").textContent =
     d.baseline === null
