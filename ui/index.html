@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#1d634b" />
+    <meta
+      name="description"
+      content="A private, local-first writing studio that learns from your samples and edits."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="./fonts/figtree-variable.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("ownwords-appearance") || "studio";
+      } catch {}
+    </script>
+    <title>Ownwords — Your writing studio</title>
+    <style>
+      /* APP_STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="breadcrumb">
+        <span>Workspace</span><span class="breadcrumb-divider">/</span
+        ><strong id="context-title">Writing desk</strong>
+      </div>
+      <div class="header-actions">
+        <span id="sync" role="status">Opening workspace…</span
+        ><label class="sr-only" for="theme-select">Appearance</label
+        ><select id="theme-select" aria-label="Appearance">
+          <option value="studio">Studio</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option></select
+        ><button id="install" class="quiet" hidden>Install app</button
+        ><button id="restore" class="quiet">Restore backup</button
+        ><input
+          type="file"
+          id="restore-file"
+          accept=".json,application/json"
+          class="sr-only"
+        /><button id="export" class="secondary">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5" /></svg
+          ><span>Export backup</span>
+        </button>
+      </div>
+    </header>
+    <div id="notice" role="status" hidden></div>
+    <div class="layout">
+      <aside class="library">
+        <a class="brand" href="./"
+          ><span class="brand-mark"
+            ><svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4M14 6l4 4"
+              /></svg></span
+          >Ownwords</a
+        >
+        <p class="workspace-caption">Your personal writing studio</p>
+        <button id="new" class="new-draft">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span>New draft</span>
+        </button>
+        <nav aria-label="Workspace sections">
+          <button class="tab active" data-tab="write">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4M14 6l4 4" /></svg
+            ><span class="nav-label">Writing desk</span>
+            <span id="draft-count">0</span></button
+          ><button class="tab" data-tab="samples">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M9 3h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9V3"
+              /></svg
+            ><span class="nav-label">Writing samples</span>
+            <span id="sample-count">0</span></button
+          ><button class="tab" data-tab="learning">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h12M12 3l4 4-4 4M20 17H8M12 13l-4 4 4 4" /></svg
+            ><span class="nav-label">Your edits</span>
+            <span id="edit-count">0</span>
+          </button>
+        </nav>
+        <div class="library-label">Your drafts</div>
+        <div id="draft-list"></div>
+        <div class="library-bottom">
+          <strong>Your voice stays yours.</strong>
+          <p>Saved in this browser. Export backups to keep a copy.</p>
+        </div>
+      </aside>
+      <main>
+        <section id="write" class="view">
+          <div class="page-heading">
+            <div>
+              <h1>Writing desk</h1>
+              <p>Add a sample or style preference before your first rewrite.</p>
+            </div>
+            <span class="badge" id="ai-badge">Local AI · free</span>
+          </div>
+          <div class="document">
+            <div class="document-tools">
+              <label for="mode">Writing style</label
+              ><select id="mode">
+                <option>Everyday</option>
+                <option>Professional</option>
+                <option>Long-form</option></select
+              ><span id="word-count">0 words</span>
+            </div>
+            <label class="sr-only" for="title">Draft title</label
+            ><input
+              id="title"
+              placeholder="Untitled draft"
+              maxlength="160"
+            /><label class="sr-only" for="editor">Your draft</label
+            ><textarea
+              id="editor"
+              placeholder="Write or paste a draft…"
+            ></textarea>
+            <div class="document-footer">
+              <span id="draft-status">Autosaves as you write</span
+              ><button id="download" class="quiet">Download text</button>
+            </div>
+          </div>
+          <div class="ai-controls">
+            <div class="model-choice">
+              <label for="ai-model">Writing engine</label
+              ><select id="ai-model">
+                <option value="browser:qwen3-0.6b">
+                  Browser AI · no installation
+                </option>
+                <option value="auto">Ollama · automatic model</option>
+                <option value="qwen3:1.7b">Ollama · Qwen3 1.7B</option>
+                <option value="qwen3.5:2b-q4_K_M">Ollama · Qwen3.5 2B</option>
+              </select>
+            </div>
+            <p id="browser-disclosure" class="fine">
+              No Ollama or account needed. First use downloads about 450 MB of
+              model and runtime files from Hugging Face and this site. Uses your
+              internet data and device memory. Your writing stays in your
+              browser. Best for short sections, up to 1,500 characters.
+            </p>
+            <div id="browser-loading" hidden role="status">
+              <div class="section-head">
+                <span id="browser-progress-label">Preparing browser AI…</span
+                ><button id="cancel-browser-load" class="quiet">
+                  Cancel download
+                </button>
+              </div>
+              <progress
+                id="browser-progress"
+                max="100"
+                value="0"
+                aria-label="Browser AI download progress"
+              ></progress>
+            </div>
+            <div class="rewrite-actions">
+              <button id="rewrite">Rewrite in my voice</button
+              ><button id="connect-ai" class="quiet">Check connection</button
+              ><span id="ai-status" role="status"
+                >Uses an installed model on this computer.</span
+              >
+            </div>
+          </div>
+          <section
+            id="rewrite-panel"
+            class="rewrite-panel"
+            hidden
+            aria-labelledby="rewrite-heading"
+          >
+            <div class="section-head">
+              <h2 id="rewrite-heading">Suggested rewrite</h2>
+              <button id="cancel-rewrite" class="quiet">Cancel</button>
+            </div>
+            <p id="evidence-used" class="fine"></p>
+            <pre id="rewrite-output" tabindex="0"></pre>
+            <div class="rewrite-actions">
+              <button id="use-rewrite" disabled>Use this rewrite</button
+              ><button id="discard-rewrite" class="quiet">Discard</button>
+            </div>
+            <p class="fine">
+              Your original stays untouched until you accept. Check that the
+              facts and meaning are right.
+            </p>
+          </section>
+          <section class="feedback-panel" aria-label="Learn from your edits">
+            <div class="edit-save">
+              <div>
+                <h2>Teach Ownwords from your edits</h2>
+                <p id="baseline-hint">
+                  Save a starting version, then revise it in the editor.
+                </p>
+              </div>
+              <button id="baseline" class="secondary">
+                Set starting version
+              </button>
+            </div>
+            <label for="edit-note"
+              >What did you change, and why?
+              <span class="optional">Optional</span></label
+            ><input
+              id="edit-note"
+              placeholder="e.g. I prefer shorter openings and fewer exclamation marks."
+            /><button id="learn" disabled>Save edit & learn</button>
+            <p class="fine">
+              Saved edits guide future rewrites. After accepting a rewrite, edit
+              it and save the changes you prefer.
+            </p>
+          </section>
+          <details class="ai-info">
+            <summary>About AI drafting and research</summary>
+            <p>
+              Browser AI runs on your device, without Ollama, an account, or an
+              API key. The first load downloads public model files; your writing
+              is not sent to a server. The smaller browser model works best on
+              short sections, and speed depends on your device. Ollama is an
+              optional engine for larger local models. Your samples,
+              preferences, and saved revisions guide each rewrite; this does not
+              retrain model weights. Research is not included.
+            </p>
+          </details>
+        </section>
+        <section id="samples" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Your writing samples</h1>
+              <p>Choose examples that sound like you.</p>
+            </div>
+          </div>
+          <div class="upload">
+            <h2>Upload samples</h2>
+            <p>
+              Upload .txt or .md files, up to 200 KB each. You can select
+              several at once.
+            </p>
+            <button id="choose-files">Choose files</button
+            ><input
+              id="files"
+              type="file"
+              accept=".txt,.md,text/plain,text/markdown"
+              multiple
+            />
+            <p class="fine">PDF and Word support can be added later.</p>
+          </div>
+          <label for="sample-title">Sample title</label
+          ><input
+            id="sample-title"
+            maxlength="160"
+            placeholder="An email, a post, a favourite paragraph…"
+          /><label for="sample-text">Or paste your writing</label
+          ><textarea
+            id="sample-text"
+            rows="7"
+            placeholder="Paste your own writing here."
+          ></textarea
+          ><button id="add-sample">Add sample</button>
+          <div id="sample-list"></div>
+        </section>
+        <section id="learning" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Your saved edits</h1>
+              <p>Your saved revisions, with the reasoning behind them.</p>
+            </div>
+          </div>
+          <div id="edit-list"></div>
+        </section>
+      </main>
+      <aside class="profile">
+        <div class="section-head">
+          <h2>Your voice</h2>
+          <span class="profile-label">Voice profile</span>
+          <span class="small-label">From your writing</span>
+        </div>
+        <div id="profile-content"></div>
+        <hr />
+        <label for="preferences">Your style preferences</label>
+        <p class="fine">Tell future drafts what to keep or avoid.</p>
+        <textarea
+          id="preferences"
+          maxlength="20000"
+          rows="5"
+          placeholder="Keep it direct. Avoid ‘delve’. Fix typos without making me sound formal."
+        ></textarea>
+        <p class="fine">Used by your local model when rewriting.</p>
+        <hr />
+        <h3>How learning works</h3>
+        <p class="fine">
+          Samples describe your habits. Saved revisions show what you prefer.
+          Nothing is silently added as a writing sample.
+        </p>
+      </aside>
+    </div>
+    <script type="module">
+      /* APP_SCRIPT */
+    </script>
+  </body>
+</html>

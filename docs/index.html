@@ -1,0 +1,3027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#1d634b" />
+    <meta
+      name="description"
+      content="A private, local-first writing studio that learns from your samples and edits."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="./fonts/figtree-variable.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("ownwords-appearance") || "studio";
+      } catch {}
+    </script>
+    <title>Ownwords — Your writing studio</title>
+    <style>
+      :root {
+  font-family:
+    "Figtree",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 16px;
+  color-scheme: light;
+  --bg: #f3f6f5;
+  --surface: #fff;
+  --soft: #f7f9f8;
+  --ink: #1d2e27;
+  --muted: #5b6c63;
+  --line: #dce5df;
+  --green: #246a4b;
+  --accent-hover: #19583b;
+  --accent-ink: #fff;
+  --tint: #e8f3ec;
+  --tint-ink: #245c3e;
+  --side: #142d23;
+  --side-ink: #eef8f1;
+  --side-muted: #afc6b8;
+  --side-line: #304d3d;
+  --side-active: #2c523e;
+  --error-bg: #fff0ea;
+  --error-ink: #8b321f;
+  --radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-theme="light"] {
+  --side: #f9fbfa;
+  --side-ink: #24392d;
+  --side-muted: #5a6f61;
+  --side-line: #dce5df;
+  --side-active: #e4f0e8;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101a15;
+  --surface: #18271f;
+  --soft: #1e3025;
+  --ink: #edf5ef;
+  --muted: #b0c3b6;
+  --line: #374b3d;
+  --green: #a0deb1;
+  --accent-hover: #b4ebc2;
+  --accent-ink: #153821;
+  --tint: #294a33;
+  --tint-ink: #c4eed0;
+  --side: #0c1711;
+  --side-ink: #eef8f1;
+  --side-muted: #b0c6b6;
+  --side-line: #2c4032;
+  --side-active: #25432f;
+  --error-bg: #3b261f;
+  --error-ink: #ffd1be;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 304px;
+  grid-template-rows: 72px auto 1fr;
+  grid-template-areas: "sidebar header header" "sidebar notice notice" "sidebar main profile";
+  min-height: 100vh;
+}
+.layout {
+  display: contents;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--green);
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+button:hover {
+  background: var(--accent-hover);
+}
+button:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+  transform: none;
+}
+.quiet {
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 10px;
+}
+.quiet:hover {
+  background: var(--tint);
+  color: var(--tint-ink);
+}
+.secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.secondary:hover {
+  background: var(--soft);
+  border-color: var(--muted);
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 4px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+pre:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--tint);
+  color: var(--ink);
+}
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  caret-color: var(--green);
+  transition: border-color 140ms ease;
+}
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--muted);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+textarea {
+  resize: vertical;
+  line-height: 1.75;
+}
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23718076' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  font-weight: 650;
+}
+h2 {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 22px 0 8px;
+  font-weight: 650;
+}
+.fine {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.breadcrumb strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+.breadcrumb-divider {
+  color: var(--muted);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+#sync {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+#theme-select {
+  width: 98px;
+  font-size: 0.8125rem;
+  min-height: 38px;
+  padding-left: 10px;
+}
+#notice {
+  grid-area: notice;
+  margin: 0;
+  padding: 12px 28px;
+  background: var(--tint);
+  color: var(--tint-ink);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+#notice.error {
+  background: var(--error-bg);
+  color: var(--error-ink);
+}
+#notice button {
+  min-height: 28px;
+  padding: 2px 10px;
+  color: inherit;
+  text-decoration: underline;
+}
+.library {
+  grid-area: sidebar;
+  background: var(--side);
+  color: var(--side-ink);
+  padding: 30px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--side-line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  color: var(--side-ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: -0.04em;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: #b3e4c1;
+  color: #173e27;
+  border-radius: 9px;
+}
+.brand-mark .icon {
+  width: 19px;
+  height: 19px;
+}
+.workspace-caption {
+  font-size: 0.8125rem;
+  color: var(--side-muted);
+  padding: 0 12px;
+  line-height: 1.7;
+  margin: 12px 0 28px;
+}
+.new-draft {
+  width: 100%;
+  justify-content: flex-start;
+  background: #c4ebce;
+  color: #193f27;
+  min-height: 44px;
+  padding-left: 14px;
+}
+.new-draft:hover {
+  background: #d4f4dc;
+}
+.library nav {
+  display: grid;
+  gap: 6px;
+  margin: 28px 0;
+}
+.tab {
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--side-muted);
+  font-weight: 500;
+  text-align: left;
+}
+.tab:hover {
+  background: var(--side-active);
+  color: var(--side-ink);
+}
+.tab.active {
+  background: var(--side-active);
+  color: var(--side-ink);
+}
+.nav-label {
+  flex: 1;
+  white-space: nowrap;
+}
+.tab > span:last-child {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 20px;
+  text-align: center;
+  color: inherit;
+}
+.library-label {
+  font-size: 0.8125rem;
+  color: var(--side-muted);
+  margin: 10px 12px 14px;
+  font-weight: 500;
+}
+.draft-row {
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 2px;
+  margin: 0 0 5px;
+  gap: 0;
+}
+.draft-row:has(.selected) {
+  background: var(--side-active);
+}
+.draft-link {
+  background: transparent;
+  color: var(--side-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  font-weight: 400;
+  padding: 9px 10px;
+  min-height: 36px;
+}
+.draft-link:hover,
+.draft-link.selected {
+  background: transparent;
+  color: var(--side-ink);
+}
+.remove-draft {
+  color: var(--side-muted);
+  padding: 7px;
+  min-height: 36px;
+  font-size: 0.75rem;
+}
+.remove-draft:hover {
+  background: var(--side-active);
+  color: var(--side-ink);
+}
+.library-bottom {
+  margin-top: auto;
+  padding: 70px 12px 0;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--side-muted);
+}
+.library-bottom strong {
+  display: block;
+  color: var(--side-ink);
+  font-weight: 550;
+}
+.library-bottom p {
+  margin: 8px 0 0;
+}
+main {
+  grid-area: main;
+  min-width: 0;
+  padding: 34px 36px 64px;
+}
+.view {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.view:not([hidden]) {
+  animation: surface-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.page-heading p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.document {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+.document-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  min-height: 54px;
+  background: var(--soft);
+}
+.document-tools label {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.document-tools select {
+  width: auto;
+  padding: 5px 30px 5px 9px;
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+  min-height: 30px;
+}
+.document-tools span {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+#title {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: 1.8rem;
+  padding: 30px 30px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+}
+#editor {
+  background: transparent;
+  min-height: 280px;
+  height: 34vh;
+  max-height: 70vh;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 30px 26px;
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  display: block;
+}
+#title:hover,
+#editor:hover {
+  border: 0;
+}
+#title:focus-visible,
+#editor:focus-visible {
+  outline-offset: -3px;
+  outline-width: 2px;
+}
+.document-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 7px 18px;
+  min-height: 48px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.document-footer button {
+  font-size: 0.8125rem;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+.ai-controls {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  padding: 16px 20px 18px;
+}
+.model-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.model-choice label {
+  margin: 0;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 500;
+}
+.model-choice select {
+  width: auto;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  min-width: 0;
+  flex: 1;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  background-color: var(--soft);
+}
+.rewrite-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rewrite-actions button:first-child {
+  min-height: 42px;
+}
+.rewrite-actions #rewrite {
+  padding-left: 17px;
+  padding-right: 17px;
+}
+.rewrite-actions > span {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.rewrite-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  margin-top: 20px;
+  animation: surface-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#rewrite-output {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  min-height: 90px;
+  max-height: 480px;
+  overflow: auto;
+  margin: 18px 0;
+  padding: 0 4px 0 0;
+}
+#rewrite-output:empty::before {
+  content: "Your rewrite will appear here as it is written.";
+  color: var(--muted);
+}
+.feedback-panel {
+  margin-top: 28px;
+  padding: 0 2px;
+}
+.edit-save {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.edit-save p {
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.edit-save button {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  min-height: 36px;
+}
+.feedback-panel label {
+  font-size: 0.8125rem;
+  margin-top: 20px;
+}
+.feedback-panel input {
+  font-size: 0.875rem;
+}
+.feedback-panel > p {
+  font-size: 0.8125rem;
+}
+#learn {
+  margin-top: 14px;
+  min-height: 38px;
+}
+.ai-info {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  line-height: 1.7;
+}
+summary:hover {
+  color: var(--green);
+}
+.profile {
+  grid-area: profile;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: 32px 24px;
+  min-width: 0;
+}
+.profile .section-head {
+  display: block;
+}
+.profile .section-head h2 {
+  font-size: 1.0625rem;
+}
+.profile-label {
+  display: none;
+}
+.small-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+#profile-content > .fine {
+  font-size: 0.8125rem;
+  margin: 22px 0 8px;
+}
+.profile-empty {
+  margin-top: 30px;
+}
+.profile-empty h3 {
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+}
+.profile-empty p {
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.profile-empty button {
+  width: 100%;
+  margin: 8px 0;
+}
+.signal {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.signal > span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.signal strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.signal p {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.profile label {
+  font-size: 0.875rem;
+}
+.profile textarea {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  min-height: 155px;
+  background: var(--soft);
+}
+.profile .fine {
+  font-size: 0.8125rem;
+}
+.profile h3 {
+  font-size: 0.875rem;
+}
+.learning-heading {
+  margin-top: 26px;
+}
+.notes {
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+.notes li + li {
+  margin-top: 6px;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 26px 0;
+}
+.upload {
+  padding: 28px;
+  border: 1px dashed var(--muted);
+  border-radius: 12px;
+  background: var(--surface);
+  margin: 0 0 26px;
+}
+.upload p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.upload .fine {
+  font-size: 0.8125rem;
+  margin-bottom: 0;
+}
+#files {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+}
+#add-sample {
+  margin-top: 16px;
+}
+.entry {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entry h3 {
+  margin: 0;
+}
+.entry p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.entry .meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.entry details {
+  font-size: 0.875rem;
+}
+.empty {
+  margin: 30px 0;
+  padding: 24px 0;
+  line-height: 1.7;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.revision {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.revision strong {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.revision p {
+  font-size: 0.9375rem;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+@keyframes surface-in {
+  from {
+    opacity: 0.8;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@media (min-width: 1700px) {
+  body {
+    grid-template-columns: 250px minmax(0, 1fr) 340px;
+  }
+  main {
+    padding: 42px 64px;
+  }
+  .profile {
+    padding: 36px 30px;
+  }
+}
+@media (max-width: 1250px) {
+  body {
+    grid-template-columns: 210px minmax(0, 1fr) 280px;
+  }
+  header {
+    padding: 12px 22px;
+  }
+  .breadcrumb > span:first-child,
+  .breadcrumb-divider {
+    display: none;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  #sync {
+    font-size: 0.75rem;
+    margin-right: 4px;
+  }
+  main {
+    padding: 30px 24px;
+  }
+  .profile {
+    padding: 30px 20px;
+  }
+  .library {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .tab {
+    gap: 7px;
+    padding: 10px;
+  }
+  .tab .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .nav-label {
+    font-size: 0.8125rem;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .page-heading h1 {
+    font-size: 1.6rem;
+  }
+  .edit-save {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1050px) {
+  body {
+    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-areas: "sidebar header" "sidebar notice" "sidebar main" "sidebar profile";
+    grid-template-rows: 72px auto auto 1fr;
+  }
+  .profile {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    padding: 28px 24px;
+  }
+  .profile .section-head,
+  .profile #profile-content {
+    grid-column: 1;
+  }
+  .profile > hr {
+    display: none;
+  }
+  .profile > label,
+  .profile > textarea,
+  .profile > p,
+  .profile > h3 {
+    grid-column: 2;
+  }
+  .profile > label {
+    grid-row: 1;
+    margin-top: 0;
+  }
+  .profile > label + .fine {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .profile > textarea {
+    grid-row: 3;
+    min-height: 140px;
+  }
+  .profile > textarea + .fine {
+    grid-row: 4;
+  }
+  .profile > h3 {
+    grid-row: 5;
+  }
+  .profile > h3 + .fine {
+    grid-row: 6;
+  }
+  #profile-content {
+    grid-row: 2 / 8;
+  }
+  .header-actions #restore {
+    display: none;
+  }
+  #editor {
+    height: 36vh;
+  }
+}
+@media (max-width: 700px) {
+  body {
+    display: block;
+  }
+  .library {
+    padding: 18px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--side-line);
+    position: relative;
+  }
+  .brand {
+    padding: 0;
+    font-size: 1.25rem;
+  }
+  .brand-mark {
+    width: 29px;
+    height: 29px;
+  }
+  .workspace-caption {
+    display: none;
+  }
+  .new-draft {
+    position: absolute;
+    right: 16px;
+    top: 17px;
+    width: auto;
+    min-height: 34px;
+    padding: 7px 12px;
+    background: var(--side-active);
+    color: var(--side-ink);
+    font-size: 0.8125rem;
+  }
+  .new-draft:hover {
+    background: var(--side-line);
+  }
+  .library nav {
+    display: flex;
+    gap: 4px;
+    margin: 20px 0 0;
+  }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 8px;
+    gap: 7px;
+  }
+  .tab .icon {
+    display: none;
+  }
+  .nav-label {
+    font-size: 0.8125rem;
+  }
+  .tab > span:last-child {
+    min-width: 14px;
+  }
+  .library-label,
+  .library-bottom {
+    display: none;
+  }
+  #draft-list {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+    margin-top: 10px;
+    padding-bottom: 2px;
+  }
+  .draft-row {
+    flex-shrink: 0;
+    max-width: 240px;
+    margin: 0;
+  }
+  .draft-link {
+    min-width: 90px;
+    max-width: 180px;
+  }
+  .remove-draft {
+    font-size: 0.6875rem;
+  }
+  header {
+    padding: 12px 16px;
+    min-height: 64px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb {
+    display: none;
+  }
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  #sync {
+    flex: 1;
+    font-size: 0.75rem;
+  }
+  #theme-select {
+    width: 82px;
+    min-height: 34px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  header button {
+    min-height: 34px;
+    font-size: 0.75rem;
+    padding: 7px 10px;
+  }
+  header .icon {
+    width: 14px;
+    height: 14px;
+  }
+  .header-actions #restore {
+    display: inline-flex;
+  }
+  #install {
+    order: 4;
+  }
+  main {
+    padding: 26px 16px 36px;
+  }
+  .page-heading {
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  .page-heading h1 {
+    font-size: 1.6rem;
+  }
+  .page-heading p {
+    font-size: 0.8125rem;
+  }
+  .badge {
+    font-size: 0.6875rem;
+    padding: 5px 8px;
+  }
+  .document-tools {
+    padding: 10px 14px;
+    gap: 8px;
+    min-height: 48px;
+  }
+  .document-tools label {
+    font-size: 0.75rem;
+  }
+  .document-tools select {
+    font-size: 0.75rem;
+  }
+  .document-tools span {
+    font-size: 0.75rem;
+  }
+  #title {
+    padding: 24px 20px 10px;
+    font-size: 1.6rem;
+  }
+  #editor {
+    min-height: 270px;
+    height: 36vh;
+    padding: 8px 20px 24px;
+    font-size: 1rem;
+  }
+  .document-footer {
+    padding: 7px 12px;
+    gap: 8px;
+    font-size: 0.6875rem;
+  }
+  .document-footer button {
+    font-size: 0.75rem;
+  }
+  .ai-controls {
+    padding: 14px;
+  }
+  .model-choice {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .model-choice label {
+    font-size: 0.75rem;
+  }
+  .model-choice select {
+    width: 100%;
+  }
+  .rewrite-actions {
+    gap: 6px;
+  }
+  .rewrite-actions button {
+    font-size: 0.8125rem;
+    padding: 9px 12px;
+  }
+  .rewrite-actions .quiet {
+    padding: 9px 6px;
+  }
+  .rewrite-actions > span {
+    font-size: 0.75rem;
+  }
+  .feedback-panel {
+    margin-top: 24px;
+  }
+  .edit-save {
+    gap: 12px;
+  }
+  .edit-save h2 {
+    font-size: 0.9375rem;
+  }
+  .feedback-panel label {
+    line-height: 1.6;
+  }
+  .feedback-panel input {
+    font-size: 0.8125rem;
+  }
+  .feedback-panel > p {
+    font-size: 0.75rem;
+  }
+  .rewrite-panel {
+    padding: 18px;
+  }
+  .rewrite-panel .section-head h2 {
+    font-size: 0.9375rem;
+  }
+  .rewrite-panel .fine {
+    font-size: 0.8125rem;
+  }
+  .profile {
+    display: block;
+    padding: 28px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .profile > hr {
+    display: block;
+  }
+  .profile #profile-content {
+    margin-top: 22px;
+  }
+  .profile .signal {
+    padding: 16px 0;
+  }
+  .profile .signal p {
+    max-width: 65ch;
+  }
+  .profile textarea {
+    min-height: 150px;
+  }
+  .profile-empty button {
+    width: auto;
+  }
+  .profile-empty {
+    margin-top: 0;
+  }
+  .upload {
+    padding: 22px;
+  }
+  .entry {
+    padding: 22px 0;
+  }
+  #notice {
+    padding: 12px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+.library {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+.profile {
+  position: sticky;
+  top: 72px;
+  align-self: start;
+  height: calc(100dvh - 72px);
+  overflow-y: auto;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.nav-label {
+  font-size: 0.875rem;
+}
+.model-choice label,
+.model-choice select,
+.document-tools label,
+.document-tools select {
+  font-size: 0.875rem;
+}
+@media (max-width: 1050px) {
+  body {
+    grid-template-rows: minmax(72px, auto) auto auto 1fr;
+  }
+  .profile {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .breadcrumb {
+    display: none;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .header-actions #restore {
+    display: inline-flex;
+  }
+}
+@media (max-width: 700px) {
+  .library,
+  header {
+    position: static;
+    height: auto;
+  }
+  .profile {
+    position: static;
+    height: auto;
+  }
+  .model-choice label {
+    font-size: 0.8125rem;
+  }
+  .document-tools label,
+  .document-tools select {
+    font-size: 0.8125rem;
+  }
+  .nav-label {
+    font-size: 0.8125rem;
+  }
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("./fonts/figtree-variable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+.select-trigger {
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-width: 110px;
+  padding: 8px 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+.select-trigger:hover {
+  background: var(--soft);
+  border-color: var(--muted);
+}
+.select-trigger[aria-expanded="true"] {
+  border-color: var(--green);
+  background: var(--tint);
+}
+.select-trigger > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  flex: none;
+  transition: transform 140ms ease;
+}
+.select-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.document-tools .select-trigger {
+  min-height: 32px;
+  padding: 5px 10px;
+  min-width: 132px;
+}
+.document-tools .select-trigger .select-value {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.model-choice .select-trigger {
+  flex: 1;
+  min-width: 0;
+  background: var(--soft);
+}
+#theme-select-trigger {
+  min-width: 94px;
+  max-width: 110px;
+  font-size: 0.8125rem;
+  min-height: 38px;
+}
+.select-menu {
+  position: fixed;
+  z-index: 100;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px #071d1829;
+  overflow-y: auto;
+  animation: menu-enter 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-height: 52px;
+  user-select: none;
+}
+.select-option.highlighted {
+  background: var(--tint);
+}
+.option-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+.option-detail {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.select-option > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--green);
+  visibility: hidden;
+  flex: none;
+}
+.select-option[aria-selected="true"] > svg {
+  visibility: visible;
+}
+.select-option[aria-selected="true"] .option-title {
+  color: var(--green);
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.page-heading h1 {
+  font-size: 1.9rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+#title {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+#editor {
+  font-size: 1.125rem;
+  line-height: 1.85;
+  letter-spacing: 0.002em;
+}
+.page-heading p {
+  font-size: 0.9375rem;
+}
+.tab {
+  font-weight: 500;
+}
+.profile h2,
+.edit-save h2 {
+  font-weight: 650;
+}
+.profile .fine,
+.signal p {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.signal > span {
+  font-size: 0.875rem;
+}
+.signal strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.library-bottom {
+  font-size: 0.8125rem;
+}
+.rewrite-actions #rewrite {
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+@keyframes menu-enter {
+  from {
+    opacity: 0.8;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 700px) {
+  #theme-select-trigger {
+    min-width: 82px;
+    max-width: 96px;
+    min-height: 34px;
+  }
+  .model-choice .select-trigger {
+    width: 100%;
+    flex: auto;
+  }
+  .page-heading h1,
+  #title {
+    font-size: 1.65rem;
+  }
+  #editor {
+    font-size: 1.0625rem;
+  }
+  .page-heading p {
+    font-size: 0.875rem;
+  }
+  .select-menu {
+    max-width: calc(100vw - 24px);
+  }
+  .select-option {
+    min-height: 54px;
+  }
+  .option-title {
+    font-size: 0.9375rem;
+  }
+}
+.library button:focus-visible,
+.library a:focus-visible {
+  outline-color: var(--side-ink);
+}
+#browser-disclosure {
+  font-size: 0.8125rem;
+  margin: 12px 0 0;
+  max-width: 75ch;
+}
+#browser-loading {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+#browser-loading progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 9px;
+  accent-color: var(--green);
+  border: 0;
+  border-radius: 7px;
+  background: var(--line);
+  overflow: hidden;
+}
+#browser-loading progress::-webkit-progress-bar {
+  background: var(--line);
+}
+#browser-loading progress::-webkit-progress-value {
+  background: var(--green);
+}
+#browser-loading progress::-moz-progress-bar {
+  background: var(--green);
+}
+#cancel-browser-load {
+  font-size: 0.8125rem;
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.rewrite-actions[data-engine-state="idle"] #connect-ai {
+  order: -1;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="breadcrumb">
+        <span>Workspace</span><span class="breadcrumb-divider">/</span
+        ><strong id="context-title">Writing desk</strong>
+      </div>
+      <div class="header-actions">
+        <span id="sync" role="status">Opening workspace…</span
+        ><label class="sr-only" for="theme-select">Appearance</label
+        ><select id="theme-select" aria-label="Appearance">
+          <option value="studio">Studio</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option></select
+        ><button id="install" class="quiet" hidden>Install app</button
+        ><button id="restore" class="quiet">Restore backup</button
+        ><input
+          type="file"
+          id="restore-file"
+          accept=".json,application/json"
+          class="sr-only"
+        /><button id="export" class="secondary">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5" /></svg
+          ><span>Export backup</span>
+        </button>
+      </div>
+    </header>
+    <div id="notice" role="status" hidden></div>
+    <div class="layout">
+      <aside class="library">
+        <a class="brand" href="./"
+          ><span class="brand-mark"
+            ><svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4M14 6l4 4"
+              /></svg></span
+          >Ownwords</a
+        >
+        <p class="workspace-caption">Your personal writing studio</p>
+        <button id="new" class="new-draft">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span>New draft</span>
+        </button>
+        <nav aria-label="Workspace sections">
+          <button class="tab active" data-tab="write">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4M14 6l4 4" /></svg
+            ><span class="nav-label">Writing desk</span>
+            <span id="draft-count">0</span></button
+          ><button class="tab" data-tab="samples">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M9 3h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9V3"
+              /></svg
+            ><span class="nav-label">Writing samples</span>
+            <span id="sample-count">0</span></button
+          ><button class="tab" data-tab="learning">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h12M12 3l4 4-4 4M20 17H8M12 13l-4 4 4 4" /></svg
+            ><span class="nav-label">Your edits</span>
+            <span id="edit-count">0</span>
+          </button>
+        </nav>
+        <div class="library-label">Your drafts</div>
+        <div id="draft-list"></div>
+        <div class="library-bottom">
+          <strong>Your voice stays yours.</strong>
+          <p>Saved in this browser. Export backups to keep a copy.</p>
+        </div>
+      </aside>
+      <main>
+        <section id="write" class="view">
+          <div class="page-heading">
+            <div>
+              <h1>Writing desk</h1>
+              <p>Add a sample or style preference before your first rewrite.</p>
+            </div>
+            <span class="badge" id="ai-badge">Local AI · free</span>
+          </div>
+          <div class="document">
+            <div class="document-tools">
+              <label for="mode">Writing style</label
+              ><select id="mode">
+                <option>Everyday</option>
+                <option>Professional</option>
+                <option>Long-form</option></select
+              ><span id="word-count">0 words</span>
+            </div>
+            <label class="sr-only" for="title">Draft title</label
+            ><input
+              id="title"
+              placeholder="Untitled draft"
+              maxlength="160"
+            /><label class="sr-only" for="editor">Your draft</label
+            ><textarea
+              id="editor"
+              placeholder="Write or paste a draft…"
+            ></textarea>
+            <div class="document-footer">
+              <span id="draft-status">Autosaves as you write</span
+              ><button id="download" class="quiet">Download text</button>
+            </div>
+          </div>
+          <div class="ai-controls">
+            <div class="model-choice">
+              <label for="ai-model">Writing engine</label
+              ><select id="ai-model">
+                <option value="browser:qwen3-0.6b">
+                  Browser AI · no installation
+                </option>
+                <option value="auto">Ollama · automatic model</option>
+                <option value="qwen3:1.7b">Ollama · Qwen3 1.7B</option>
+                <option value="qwen3.5:2b-q4_K_M">Ollama · Qwen3.5 2B</option>
+              </select>
+            </div>
+            <p id="browser-disclosure" class="fine">
+              No Ollama or account needed. First use downloads about 450 MB of
+              model and runtime files from Hugging Face and this site. Uses your
+              internet data and device memory. Your writing stays in your
+              browser. Best for short sections, up to 1,500 characters.
+            </p>
+            <div id="browser-loading" hidden role="status">
+              <div class="section-head">
+                <span id="browser-progress-label">Preparing browser AI…</span
+                ><button id="cancel-browser-load" class="quiet">
+                  Cancel download
+                </button>
+              </div>
+              <progress
+                id="browser-progress"
+                max="100"
+                value="0"
+                aria-label="Browser AI download progress"
+              ></progress>
+            </div>
+            <div class="rewrite-actions">
+              <button id="rewrite">Rewrite in my voice</button
+              ><button id="connect-ai" class="quiet">Check connection</button
+              ><span id="ai-status" role="status"
+                >Uses an installed model on this computer.</span
+              >
+            </div>
+          </div>
+          <section
+            id="rewrite-panel"
+            class="rewrite-panel"
+            hidden
+            aria-labelledby="rewrite-heading"
+          >
+            <div class="section-head">
+              <h2 id="rewrite-heading">Suggested rewrite</h2>
+              <button id="cancel-rewrite" class="quiet">Cancel</button>
+            </div>
+            <p id="evidence-used" class="fine"></p>
+            <pre id="rewrite-output" tabindex="0"></pre>
+            <div class="rewrite-actions">
+              <button id="use-rewrite" disabled>Use this rewrite</button
+              ><button id="discard-rewrite" class="quiet">Discard</button>
+            </div>
+            <p class="fine">
+              Your original stays untouched until you accept. Check that the
+              facts and meaning are right.
+            </p>
+          </section>
+          <section class="feedback-panel" aria-label="Learn from your edits">
+            <div class="edit-save">
+              <div>
+                <h2>Teach Ownwords from your edits</h2>
+                <p id="baseline-hint">
+                  Save a starting version, then revise it in the editor.
+                </p>
+              </div>
+              <button id="baseline" class="secondary">
+                Set starting version
+              </button>
+            </div>
+            <label for="edit-note"
+              >What did you change, and why?
+              <span class="optional">Optional</span></label
+            ><input
+              id="edit-note"
+              placeholder="e.g. I prefer shorter openings and fewer exclamation marks."
+            /><button id="learn" disabled>Save edit & learn</button>
+            <p class="fine">
+              Saved edits guide future rewrites. After accepting a rewrite, edit
+              it and save the changes you prefer.
+            </p>
+          </section>
+          <details class="ai-info">
+            <summary>About AI drafting and research</summary>
+            <p>
+              Browser AI runs on your device, without Ollama, an account, or an
+              API key. The first load downloads public model files; your writing
+              is not sent to a server. The smaller browser model works best on
+              short sections, and speed depends on your device. Ollama is an
+              optional engine for larger local models. Your samples,
+              preferences, and saved revisions guide each rewrite; this does not
+              retrain model weights. Research is not included.
+            </p>
+          </details>
+        </section>
+        <section id="samples" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Your writing samples</h1>
+              <p>Choose examples that sound like you.</p>
+            </div>
+          </div>
+          <div class="upload">
+            <h2>Upload samples</h2>
+            <p>
+              Upload .txt or .md files, up to 200 KB each. You can select
+              several at once.
+            </p>
+            <button id="choose-files">Choose files</button
+            ><input
+              id="files"
+              type="file"
+              accept=".txt,.md,text/plain,text/markdown"
+              multiple
+            />
+            <p class="fine">PDF and Word support can be added later.</p>
+          </div>
+          <label for="sample-title">Sample title</label
+          ><input
+            id="sample-title"
+            maxlength="160"
+            placeholder="An email, a post, a favourite paragraph…"
+          /><label for="sample-text">Or paste your writing</label
+          ><textarea
+            id="sample-text"
+            rows="7"
+            placeholder="Paste your own writing here."
+          ></textarea
+          ><button id="add-sample">Add sample</button>
+          <div id="sample-list"></div>
+        </section>
+        <section id="learning" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Your saved edits</h1>
+              <p>Your saved revisions, with the reasoning behind them.</p>
+            </div>
+          </div>
+          <div id="edit-list"></div>
+        </section>
+      </main>
+      <aside class="profile">
+        <div class="section-head">
+          <h2>Your voice</h2>
+          <span class="profile-label">Voice profile</span>
+          <span class="small-label">From your writing</span>
+        </div>
+        <div id="profile-content"></div>
+        <hr />
+        <label for="preferences">Your style preferences</label>
+        <p class="fine">Tell future drafts what to keep or avoid.</p>
+        <textarea
+          id="preferences"
+          maxlength="20000"
+          rows="5"
+          placeholder="Keep it direct. Avoid ‘delve’. Fix typos without making me sound formal."
+        ></textarea>
+        <p class="fine">Used by your local model when rewriting.</p>
+        <hr />
+        <h3>How learning works</h3>
+        <p class="fine">
+          Samples describe your habits. Saved revisions show what you prefer.
+          Nothing is silently added as a writing sample.
+        </p>
+      </aside>
+    </div>
+    <script type="module">
+      "use strict";
+import { enhanceSelect, syncSelect } from "./select-controls-e94549350ecf.js";
+import { BrowserAI } from "./browser-ai-5b010f77d549.js";
+import {
+  MODEL,
+  BROWSER_MODEL,
+  modelLabel,
+  COMPATIBLE_MODELS,
+  OLLAMA_URL,
+  buildRewriteRequest,
+  readRewrite,
+  selectEvidence,
+} from "./voice-ai-3b6a9b732413.js";
+const $ = (id) => document.getElementById(id);
+const esc = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const words = (t) => t.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu) || [];
+const makeDraft = () => ({
+  id: crypto.randomUUID(),
+  title: "",
+  text: "",
+  mode: "Everyday",
+  baseline: null,
+  note: "",
+  updated: Date.now(),
+});
+let state = { samples: [], drafts: [makeDraft()], edits: [], preferences: "" },
+  active = state.drafts[0].id;
+let db,
+  revision = 0,
+  ready = false,
+  dirty = false,
+  saving = false,
+  timer,
+  blocked = false,
+  undoAction = null;
+const current = () => state.drafts.find((d) => d.id === active);
+let appearance = "studio";
+try {
+  appearance = localStorage.getItem("ownwords-appearance") || "studio";
+} catch {}
+function applyAppearance(value) {
+  appearance = ["studio", "light", "dark"].includes(value) ? value : "studio";
+  document.documentElement.dataset.theme = appearance;
+  $("theme-select").value = appearance;
+  syncSelect("theme-select");
+  document.querySelector('meta[name="theme-color"]').content =
+    appearance === "dark"
+      ? "#101a15"
+      : appearance === "light"
+        ? "#ffffff"
+        : "#142d23";
+  try {
+    localStorage.setItem("ownwords-appearance", appearance);
+  } catch {}
+}
+applyAppearance(appearance);
+$("theme-select").onchange = () => {
+  const value = $("theme-select").value;
+  const update = () => applyAppearance(value);
+  if (
+    document.startViewTransition &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    document.startViewTransition(update);
+  else update();
+  state.theme = value;
+  changed();
+};
+function notify(text, error = false) {
+  $("notice").hidden = false;
+  $("notice").classList.toggle("error", error);
+  $("notice").textContent = text;
+  undoAction = null;
+}
+function notifyUndo(text, action) {
+  notify(text);
+  undoAction = action;
+  const b = document.createElement("button");
+  b.className = "quiet";
+  b.textContent = "Undo";
+  b.onclick = () => {
+    const a = undoAction;
+    undoAction = null;
+    if (a) {
+      if (a() === false) return;
+      changed();
+      render();
+      notify("Restored.");
+    }
+  };
+  $("notice").append(" ", b);
+}
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open("ownwords-studio", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("workspace");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.onblocked = () =>
+      reject(new Error("Close other Ownwords tabs and reopen this page."));
+  });
+}
+function readDB() {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction("workspace", "readonly"),
+      r = t.objectStore("workspace").get("main");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+function writeDB(snapshot) {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction("workspace", "readwrite"),
+      store = t.objectStore("workspace"),
+      r = store.get("main");
+    let next;
+    r.onsuccess = () => {
+      if ((r.result?.revision || 0) !== revision) {
+        blocked = true;
+        t.abort();
+        return;
+      }
+      next = revision + 1;
+      store.put({ state: snapshot, revision: next }, "main");
+    };
+    t.oncomplete = () => resolve(next);
+    t.onabort = () =>
+      reject(
+        new Error(
+          blocked
+            ? "Another tab has newer changes. Export your work before reloading."
+            : "Your writing could not be saved. Export a backup before closing.",
+        ),
+      );
+    t.onerror = () => reject(t.error);
+  });
+}
+function changed() {
+  dirty = true;
+  $("sync").textContent = "Unsaved changes";
+  clearTimeout(timer);
+  timer = setTimeout(save, 450);
+}
+async function save() {
+  if (!ready || saving || !dirty || blocked) return;
+  const snapshot = structuredClone(state);
+  dirty = false;
+  saving = true;
+  $("sync").textContent = "Saving on this device…";
+  try {
+    revision = await writeDB(snapshot);
+    $("sync").textContent = "Saved on this device";
+    $("draft-status").textContent = "Saved on this device";
+  } catch (e) {
+    dirty = true;
+    notify(
+      e.message || "Storage is full. Export your writing before closing.",
+      true,
+    );
+    $("sync").textContent = "Not saved — export a backup";
+  } finally {
+    saving = false;
+    if (dirty && !blocked) timer = setTimeout(save, 2000);
+  }
+}
+function switchTab(name) {
+  $("context-title").textContent = {
+    write: "Writing desk",
+    samples: "Writing samples",
+    learning: "Your edits",
+  }[name];
+  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== name));
+  document.querySelectorAll(".tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === name);
+    b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false");
+  });
+}
+function render() {
+  renderLists();
+  renderDraft();
+  renderProfile();
+  $("preferences").value = state.preferences;
+  $("ai-model").value = state.aiModel || BROWSER_MODEL;
+  syncSelect("ai-model");
+  updateEngineUI();
+  applyAppearance(state.theme || appearance);
+}
+function renderLists() {
+  $("draft-count").textContent = state.drafts.length;
+  $("sample-count").textContent = state.samples.length;
+  $("edit-count").textContent = state.edits.length;
+  $("draft-list").innerHTML = state.drafts
+    .map(
+      (d) =>
+        '<div class="draft-row"><button class="draft-link ' +
+        (d.id === active ? "selected" : "") +
+        '" data-open="' +
+        d.id +
+        '">' +
+        esc(d.title || "Untitled draft") +
+        '</button><button class="quiet remove-draft" data-delete-draft="' +
+        d.id +
+        '" aria-label="Delete ' +
+        esc(d.title || "untitled draft") +
+        '">Delete</button></div>',
+    )
+    .join("");
+  $("sample-list").innerHTML = state.samples.length
+    ? state.samples
+        .map(
+          (s) =>
+            '<article class="entry"><div class="entry-head"><h3>' +
+            esc(s.title) +
+            '</h3><button class="quiet" data-delete-sample="' +
+            s.id +
+            '">Remove</button></div><p class="meta">' +
+            words(s.text).length +
+            " words · " +
+            new Date(s.created).toLocaleDateString() +
+            "</p><details><summary>Read sample</summary><p>" +
+            esc(s.text) +
+            "</p></details></article>",
+        )
+        .join("")
+    : '<p class="empty">No samples yet. Start with an email, a post, or a paragraph that sounds like you.</p>';
+  $("edit-list").innerHTML = state.edits.length
+    ? [...state.edits]
+        .reverse()
+        .map(
+          (e) =>
+            '<article class="entry"><div class="entry-head"><h3>' +
+            esc(e.title || "Untitled draft") +
+            '</h3><button class="quiet" data-delete-edit="' +
+            e.id +
+            '">Remove</button></div><p class="meta">' +
+            esc(e.mode) +
+            " · " +
+            new Date(e.created).toLocaleDateString() +
+            "</p>" +
+            (e.note ? "<p>" + esc(e.note) + "</p>" : "") +
+            '<div class="revision"><strong>BEFORE</strong><p>' +
+            esc(e.before) +
+            "</p><strong>YOUR REVISION</strong><p>" +
+            esc(e.after) +
+            "</p></div></article>",
+        )
+        .join("")
+    : '<p class="empty">No saved edits yet. Set a starting version in the editor, revise it, then save the edit.</p>';
+}
+function renderDraft() {
+  const d = current();
+  if (!d) return;
+  $("title").value = d.title;
+  $("editor").value = d.text;
+  $("mode").value = d.mode;
+  syncSelect("mode");
+  $("edit-note").value = d.note || "";
+  updateDraftInfo();
+}
+function updateDraftInfo() {
+  const d = current();
+  const count = words(d.text).length;
+  const limit = $("ai-model").value === BROWSER_MODEL ? 1500 : 4000;
+  $("word-count").textContent = count + (count === 1 ? " word" : " words") +
+    " · " + (d.text.length > limit ? (d.text.length - limit) + " characters over limit" :
+      d.text.length + "/" + limit + " characters");
+  $("baseline-hint").textContent =
+    d.baseline === null
+      ? "Save a starting version, then revise it in the editor."
+      : "Starting version saved (" +
+        words(d.baseline).length +
+        " words). Make your changes, then save the edit.";
+  $("baseline").textContent =
+    d.baseline === null ? "Set starting version" : "Reset starting version";
+  $("baseline").disabled = !d.text.trim();
+  $("learn").disabled =
+    d.baseline === null || d.baseline === d.text || !d.text.trim();
+}
+function analyse(text) {
+  const w = words(text);
+  const sentences = text.split(/[.!?]+(?:\s|$)/).filter((s) => words(s).length);
+  const paragraphs = text.split(/\n\s*\n/).filter((s) => s.trim());
+  return {
+    words: w.length,
+    sentences: sentences.length,
+    paragraphs: paragraphs.length,
+    commas: (text.match(/,/g) || []).length,
+    exclamations: (text.match(/!/g) || []).length,
+    contractions: w.filter((x) => /['’]/.test(x)).length,
+    frequencies: w.reduce((m, x) => {
+      x = x.toLocaleLowerCase();
+      m[x] = (m[x] || 0) + 1;
+      return m;
+    }, Object.create(null)),
+  };
+}
+function renderProfile() {
+  const text = state.samples.map((s) => s.text).join("\n\n"),
+    a = analyse(text);
+  let html = "";
+  const signal = (label, value, note) =>
+    '<div class="signal"><span>' +
+    label +
+    "</span><strong>" +
+    esc(value) +
+    "</strong><p>" +
+    esc(note) +
+    "</p></div>";
+  if (!a.words)
+    html =
+      '<div class="profile-empty"><h3>Let your writing lead.</h3><p class="fine">Add a sample to start seeing your sentence rhythm, punctuation, and word choices.</p><button class="secondary" data-go-samples>Add your first sample</button></div>';
+  else {
+    html =
+      '<p class="fine">Based on ' +
+      state.samples.length +
+      " sample" +
+      (state.samples.length === 1 ? "" : "s") +
+      " · " +
+      a.words +
+      " words. " +
+      (a.words < 500
+        ? "Early observations; more varied samples will help."
+        : "Observed patterns, not a complete voice assessment.") +
+      "</p>";
+    html += signal(
+      "Sentence rhythm",
+      a.sentences
+        ? (a.words / a.sentences).toFixed(1) + " words per sentence"
+        : "Not enough sentence boundaries",
+      "Estimated from full stops, question marks, and exclamation marks.",
+    );
+    html += signal(
+      "Paragraph length",
+      a.paragraphs
+        ? (a.words / a.paragraphs).toFixed(1) + " words per paragraph"
+        : "No paragraphs",
+      "Paragraphs are separated by blank lines.",
+    );
+    html += signal(
+      "Punctuation",
+      ((a.commas / a.words) * 100).toFixed(1) + " commas per 100 words",
+      a.exclamations + " exclamation marks across your samples.",
+    );
+    html += signal(
+      "Contractions",
+      ((a.contractions / a.words) * 100).toFixed(1) + " per 100 words",
+      "Words with apostrophes, including possessives; an approximate signal.",
+    );
+    const stop = new Set(
+      "the a an and or but i you we they it to of in on for is are was be this that with my me your as at so have do not its".split(
+        " ",
+      ),
+    );
+    const top = Object.entries(a.frequencies)
+      .filter(([w]) => w.length > 2 && !stop.has(w))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([w]) => w);
+    if (top.length)
+      html += signal(
+        "Recurring words",
+        top.join(", "),
+        "These can reflect your topic as well as your style.",
+      );
+  }
+  if (state.edits.length) {
+    const deltas = state.edits.map((e) => {
+      const b = analyse(e.before),
+        c = analyse(e.after);
+      return {
+        length: c.words - b.words,
+        exc: c.exclamations - b.exclamations,
+      };
+    });
+    const short = deltas.filter((e) => e.length < 0).length;
+    const fewer = deltas.filter((e) => e.exc < 0).length;
+    html +=
+      '<h3 class="learning-heading">From your edits</h3><p class="fine">' +
+      state.edits.length +
+      " saved revision" +
+      (state.edits.length === 1 ? "" : "s") +
+      ". " +
+      short +
+      " shortened the wording; " +
+      fewer +
+      " reduced exclamation marks. These are observations, not rules.</p>";
+    const notes = state.edits.filter((e) => e.note).slice(-3);
+    if (notes.length)
+      html +=
+        '<ul class="notes">' +
+        notes.map((e) => "<li>" + esc(e.note) + "</li>").join("") +
+        "</ul>";
+  }
+  $("profile-content").innerHTML = html;
+}
+function addSamples(items) {
+  let count = 0;
+  for (const item of items) {
+    if (state.samples.some((s) => s.text === item.text)) continue;
+    state.samples.push({
+      id: crypto.randomUUID(),
+      ...item,
+      created: Date.now(),
+    });
+    count++;
+  }
+  if (count) {
+    changed();
+    renderLists();
+    renderProfile();
+    notify(
+      count +
+        " sample" +
+        (count === 1 ? "" : "s") +
+        " added. Your voice profile is updated.",
+    );
+  } else notify("Those samples are already in your library.");
+}
+function download(content, name, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function backup() {
+  download(
+    JSON.stringify(
+      {
+        format: "ownwords-backup",
+        version: 1,
+        exported: new Date().toISOString(),
+        state,
+      },
+      null,
+      2,
+    ),
+    "ownwords-backup-" + new Date().toISOString().replace(/:/g, "-") + ".json",
+    "application/json",
+  );
+}
+function validState(s) {
+  const id = (x) => typeof x === "string" && /^[a-f0-9-]{36}$/i.test(x);
+  const unique = (xs) => new Set(xs.map((x) => x.id)).size === xs.length;
+  return (
+    s &&
+    typeof s.preferences === "string" &&
+    Array.isArray(s.samples) &&
+    Array.isArray(s.drafts) &&
+    s.drafts.length > 0 &&
+    Array.isArray(s.edits) &&
+    s.samples.every(
+      (x) =>
+        id(x.id) &&
+        typeof x.title === "string" &&
+        typeof x.text === "string" &&
+        Number.isFinite(x.created),
+    ) &&
+    s.drafts.every(
+      (x) =>
+        id(x.id) &&
+        typeof x.title === "string" &&
+        typeof x.text === "string" &&
+        ["Everyday", "Professional", "Long-form"].includes(x.mode) &&
+        (x.baseline === null || typeof x.baseline === "string") &&
+        (!x.note || typeof x.note === "string"),
+    ) &&
+    unique(s.samples) &&
+    unique(s.drafts) &&
+    unique(s.edits) &&
+    s.edits.every(
+      (x) =>
+        id(x.id) &&
+        typeof x.before === "string" &&
+        typeof x.after === "string" &&
+        typeof x.mode === "string" &&
+        Number.isFinite(x.created) &&
+        (!x.note || typeof x.note === "string"),
+    )
+  );
+}
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) switchTab(tab.dataset.tab);
+  if (e.target.closest("[data-go-samples]")) {
+    switchTab("samples");
+    $("sample-title").focus();
+  }
+  const open = e.target.closest("[data-open]");
+  if (open) {
+    active = open.dataset.open;
+    renderLists();
+    renderDraft();
+    switchTab("write");
+  }
+  const remove = e.target.closest(
+    "[data-delete-sample],[data-delete-edit],[data-delete-draft]",
+  );
+  if (remove) {
+    const kind = remove.dataset.deleteSample
+        ? "samples"
+        : remove.dataset.deleteEdit
+          ? "edits"
+          : "drafts",
+      id =
+        remove.dataset.deleteSample ||
+        remove.dataset.deleteEdit ||
+        remove.dataset.deleteDraft;
+    const index = state[kind].findIndex((x) => x.id === id);
+    const [item] = state[kind].splice(index, 1);
+    let placeholder = null;
+    if (kind === "drafts" && !state.drafts.length) {
+      placeholder = makeDraft();
+      state.drafts.push(placeholder);
+    }
+    if (!current()) active = state.drafts[0].id;
+    changed();
+    render();
+    notifyUndo("Removed from " + kind + ".", () => {
+      if (placeholder)
+        state.drafts = state.drafts.filter((d) => d.id !== placeholder.id);
+      state[kind].splice(index, 0, item);
+      if (!current()) active = state.drafts[0].id;
+    });
+  }
+});
+for (const [field, key] of [
+  ["title", "title"],
+  ["editor", "text"],
+  ["mode", "mode"],
+  ["edit-note", "note"],
+])
+  $(field).addEventListener(field === "mode" ? "change" : "input", () => {
+    current()[key] = $(field).value;
+    current().updated = Date.now();
+    changed();
+    updateDraftInfo();
+    if (key === "title") renderLists();
+  });
+$("preferences").addEventListener("input", () => {
+  state.preferences = $("preferences").value;
+  changed();
+});
+$("ai-model").addEventListener("change", () => {
+  rewriteController?.abort();
+  browserLoadController?.abort();
+  if ($("ai-model").value !== BROWSER_MODEL) browserAI.dispose();
+  state.aiModel = $("ai-model").value;
+  updateDraftInfo();
+  changed();
+  updateEngineUI();
+});
+$("new").onclick = () => {
+  const d = makeDraft();
+  state.drafts.push(d);
+  active = d.id;
+  changed();
+  renderLists();
+  renderDraft();
+  switchTab("write");
+  $("title").focus();
+};
+$("baseline").onclick = () => {
+  const d = current();
+  if (!d.text.trim()) return;
+  const previous = d.baseline;
+  d.baseline = d.text;
+  changed();
+  updateDraftInfo();
+  notifyUndo("Starting version saved. Now revise the text above.", () => {
+    d.baseline = previous;
+  });
+};
+$("learn").onclick = () => {
+  const d = current();
+  if (d.baseline === null || d.baseline === d.text || !d.text.trim()) return;
+  state.edits.push({
+    id: crypto.randomUUID(),
+    draftId: d.id,
+    title: d.title,
+    mode: d.mode,
+    before: d.baseline,
+    after: d.text,
+    note: d.note.trim(),
+    created: Date.now(),
+  });
+  d.baseline = d.text;
+  d.note = "";
+  changed();
+  renderLists();
+  renderDraft();
+  renderProfile();
+  notify("Revision saved. Your voice profile now includes this edit.");
+};
+$("add-sample").onclick = () => {
+  const text = $("sample-text").value.trim();
+  if (!text) {
+    notify("Paste some writing before adding a sample.", true);
+    $("sample-text").focus();
+    return;
+  }
+  if (new TextEncoder().encode(text).length > 200000) {
+    notify("This sample is too large. Keep each sample under 200 KB.", true);
+    return;
+  }
+  addSamples([
+    { title: $("sample-title").value.trim() || "Pasted writing", text },
+  ]);
+  $("sample-text").value = "";
+  $("sample-title").value = "";
+};
+$("files").onchange = async () => {
+  const files = [...$("files").files];
+  const accepted = [],
+    errors = [];
+  $("files").disabled = true;
+  for (const f of files) {
+    if (!/\.(txt|md)$/i.test(f.name)) {
+      errors.push(f.name + ": choose a .txt or .md file.");
+      continue;
+    }
+    if (f.size > 200000) {
+      errors.push(f.name + ": exceeds 200 KB.");
+      continue;
+    }
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true })
+        .decode(await f.arrayBuffer())
+        .trim();
+      if (!text || text.includes("\0")) {
+        errors.push(f.name + ": empty or not a text file.");
+        continue;
+      }
+      accepted.push({ title: f.name.replace(/\.(txt|md)$/i, ""), text });
+    } catch {
+      errors.push(f.name + ": could not read UTF-8 text.");
+    }
+  }
+  if (accepted.length) addSamples(accepted);
+  if (errors.length)
+    notify(
+      (accepted.length ? "Valid files were added. " : "") + errors.join(" "),
+      true,
+    );
+  $("files").disabled = false;
+  $("files").value = "";
+};
+$("export").onclick = backup;
+$("choose-files").onclick = () => $("files").click();
+$("restore").onclick = () => $("restore-file").click();
+$("download").onclick = () => {
+  const d = current();
+  download(
+    d.text,
+    (d.title.trim() || "Untitled draft").replace(/[<>:"/\\|?*]/g, "-") + ".txt",
+    "text/plain;charset=utf-8",
+  );
+};
+$("restore-file").onchange = async () => {
+  const file = $("restore-file").files[0];
+  if (!file) return;
+  try {
+    if (file.size > 20000000) throw new Error("Backup exceeds 20 MB.");
+    const b = JSON.parse(await file.text());
+    if (
+      b.format !== "ownwords-backup" ||
+      b.version !== 1 ||
+      !validState(b.state)
+    )
+      throw new Error("This is not a supported Ownwords backup.");
+    const latest = await readDB();
+    if (saving || dirty || (ready && (latest?.revision || 0) !== revision))
+      throw new Error("Wait for changes to save before restoring. If another tab made changes, export your work and reload first.");
+    backup();
+    rewriteController?.abort();
+    browserLoadController?.abort();
+    suggestion = null;
+    $("rewrite-panel").hidden = true;
+    $("use-rewrite").disabled = true;
+    revision = latest?.revision || 0;
+    state = b.state;
+    active = state.drafts[0].id;
+    blocked = false;
+    ready = true;
+    changed();
+    render();
+    notify(
+      "Backup restored. A backup of your previous workspace was downloaded first.",
+    );
+  } catch (e) {
+    notify(e.message || "Could not restore this backup.", true);
+  } finally {
+    $("restore-file").value = "";
+  }
+};
+window.addEventListener("beforeunload", (e) => {
+  if (dirty || saving) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) save();
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+    e.preventDefault();
+    save();
+  }
+});
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $("install").hidden = false;
+});
+$("install").onclick = async () => {
+  if (installPrompt) {
+    await installPrompt.prompt();
+    installPrompt = null;
+    $("install").hidden = true;
+  }
+};
+async function init() {
+  try {
+    db = await openDB();
+    const saved = await readDB();
+    if (saved) {
+      if (!validState(saved.state))
+        throw new Error("Saved workspace could not be read. Restore a backup.");
+      state = saved.state;
+      revision = saved.revision;
+      active = state.drafts[0].id;
+    }
+    ready = true;
+    $("sync").textContent = "Saved on this device";
+    render();
+    if (!saved) {
+      changed();
+      await save();
+    }
+  } catch (e) {
+    notify(
+      e.message ||
+        "Browser storage is unavailable. Export your work before closing.",
+      true,
+    );
+    $("sync").textContent = "Storage unavailable";
+    render();
+  }
+  if ("serviceWorker" in navigator)
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+let rewriteController = null,
+  suggestion = null;
+const browserAI = new BrowserAI();
+let browserLoadController = null;
+const usingBrowser = () => $("ai-model").value === BROWSER_MODEL;
+function syncEngineControls() {
+  const browser = usingBrowser();
+  $("browser-disclosure").hidden = !browser;
+  $("connect-ai").textContent = browser
+    ? browserAI.ready
+      ? "Browser AI ready"
+      : "Load browser AI"
+    : "Check connection";
+  $("connect-ai").classList.toggle("quiet", !browser || browserAI.ready);
+  $("connect-ai").closest(".rewrite-actions").dataset.engineState =
+    browser && !browserAI.ready ? "idle" : "ready";
+  if (!rewriteController && !browserLoadController)
+    $("rewrite").disabled = browser && !browserAI.ready;
+}
+function updateEngineUI() {
+  const browser = usingBrowser();
+  syncEngineControls();
+  if (rewriteController || browserLoadController) return;
+  $("ai-badge").textContent = browser
+    ? browserAI.ready
+      ? "Browser AI ready"
+      : "Browser AI · free"
+    : "Ollama · free";
+  $("ai-status").textContent = browser
+    ? browserAI.ready
+      ? "Ready on this device. Your writing stays in the browser."
+      : "Load the model once to start. No app installation or account required."
+    : "Uses Ollama on this computer.";
+}
+async function loadBrowserAI() {
+  if (browserLoadController) return;
+  if (browserAI.ready) {
+    updateEngineUI();
+    return;
+  }
+  const controller = new AbortController();
+  browserLoadController = controller;
+  $("connect-ai").disabled = true;
+  $("rewrite").disabled = true;
+  $("browser-loading").hidden = false;
+  $("browser-progress").removeAttribute("value");
+  $("browser-progress-label").textContent = "Downloading browser AI…";
+  $("ai-status").textContent = "Keep this tab open while model files download.";
+  try {
+    await browserAI.load({
+      signal: controller.signal,
+      onProgress: ({ progress }) => {
+        if (progress.status === "progress" && progress.total > 10000000) {
+          $("browser-progress").value = progress.progress || 0;
+          $("browser-progress-label").textContent =
+            "Downloading model · " + Math.round(progress.progress || 0) + "%";
+        } else if (progress.status === "cpu-fallback")
+          $("browser-progress-label").textContent =
+            "Preparing the CPU engine for this device…";
+        else if (
+          progress.status === "done" &&
+          progress.file?.endsWith(".onnx_data")
+        )
+          $("ai-status").textContent =
+            "Preparing the model. The first load can take a little while.";
+      },
+    });
+    $("ai-badge").textContent = "Browser AI ready";
+    $("connect-ai").textContent = "Browser AI ready";
+    $("ai-status").textContent =
+      "Browser AI is ready. " +
+      (browserAI.device === "webgpu"
+        ? "Using this device’s GPU."
+        : "Using this device’s CPU; longer sections may be slow.");
+  } catch (error) {
+    $("ai-status").textContent = controller.signal.aborted
+      ? "Browser AI download cancelled. You can retry; completed cached files can be reused."
+      : "Browser AI could not load: " + error.message;
+    if (!controller.signal.aborted) notify($("ai-status").textContent, true);
+  } finally {
+    browserLoadController = null;
+    $("connect-ai").disabled = false;
+    $("browser-loading").hidden = true;
+    syncEngineControls();
+  }
+}
+$("cancel-browser-load").onclick = () => browserLoadController?.abort();
+function connectionError(error) {
+  if (error.name === "AbortError" || error.name === "TimeoutError")
+    return "Connection timed out. Open Ollama and allow this site’s local-network access if asked, then retry.";
+  if (error instanceof TypeError)
+    return "Cannot reach local Ollama. Open Ollama, allow this site’s local-network access if asked, then check the connection again.";
+  return error.message;
+}
+async function checkModel() {
+  const response = await fetch(OLLAMA_URL + "/api/tags", {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok)
+    throw new Error(
+      "Ollama is running but could not list models. Restart Ollama and retry.",
+    );
+  const data = await response.json();
+  const preferred = $("ai-model").value;
+  const candidates =
+    preferred === "auto"
+      ? COMPATIBLE_MODELS
+      : preferred === "qwen3.5:2b-q4_K_M"
+        ? COMPATIBLE_MODELS.slice(0, 2)
+        : [preferred];
+  const installedModel = candidates.find((name) =>
+    data.models?.some((m) => (m.name || m.model) === name),
+  );
+  if (!installedModel)
+    throw new Error(
+      "Ollama is connected, but the selected model is not installed yet. Choose Automatic to use an available model, or wait for the download.",
+    );
+  $("ai-status").textContent =
+    modelLabel(installedModel) + " is ready on this computer.";
+  $("ai-badge").textContent = modelLabel(installedModel) + " · local";
+  return installedModel;
+}
+$("connect-ai").onclick = async () => {
+  if (usingBrowser()) {
+    await loadBrowserAI();
+    return;
+  }
+  $("connect-ai").disabled = true;
+  $("ai-status").textContent = "Checking local Ollama…";
+  try {
+    await checkModel();
+  } catch (error) {
+    $("ai-status").textContent = connectionError(error);
+    $("ai-badge").textContent = "Local AI unavailable";
+  } finally {
+    $("connect-ai").disabled = false;
+  }
+};
+$("rewrite").onclick = async () => {
+  if (rewriteController) return;
+  const draft = current(),
+    original = draft.text,
+    originalMode = draft.mode;
+  const voiceSnapshot = {
+    samples: state.samples.slice(),
+    edits: state.edits.slice(),
+    preferences: state.preferences,
+  };
+  const draftSnapshot = { text: original, mode: originalMode };
+  const browser = usingBrowser();
+  if (browser && !browserAI.ready) {
+    notify(
+      "Choose Load browser AI first. The first use downloads model files; your writing stays on your device.",
+      true,
+    );
+    $("connect-ai").focus();
+    return;
+  }
+  let request;
+  try {
+    request = buildRewriteRequest(
+      voiceSnapshot,
+      draftSnapshot,
+      browser ? BROWSER_MODEL : MODEL,
+    );
+  } catch (error) {
+    notify(error.message, true);
+    return;
+  }
+  const controller = new AbortController();
+  rewriteController = controller;
+  suggestion = null;
+  $("rewrite").disabled = true;
+  $("use-rewrite").disabled = true;
+  $("rewrite-panel").hidden = false;
+  $("rewrite-output").textContent = "";
+  $("cancel-rewrite").hidden = false;
+  $("ai-status").textContent = browser
+    ? "Preparing browser rewrite…"
+    : "Checking local Ollama…";
+  try {
+    const selectedModel = browser ? BROWSER_MODEL : await checkModel();
+    request = buildRewriteRequest(voiceSnapshot, draftSnapshot, selectedModel);
+    if (controller.signal.aborted)
+      throw new DOMException("Cancelled", "AbortError");
+    const evidence = selectEvidence(voiceSnapshot, draftSnapshot, browser);
+    $("evidence-used").textContent =
+      "Using " +
+      evidence.samples.length +
+      " writing samples and " +
+      evidence.edits.length +
+      " saved revisions, plus your style preferences. " +
+      modelLabel(selectedModel) +
+      " runs only on this device.";
+    $("ai-status").textContent = browser
+      ? "Rewriting in this browser… speed depends on your device."
+      : "Rewriting locally… this computer may take a few minutes.";
+    const timeout = setTimeout(() => controller.abort("timeout"), 600000);
+    let text;
+    try {
+      if (browser) {
+        text = await browserAI.rewrite(request.messages, {
+          signal: controller.signal,
+          onText: (value) => {
+            $("rewrite-output").textContent = value;
+          },
+        });
+      } else {
+        const response = await fetch(OLLAMA_URL + "/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(request),
+          signal: controller.signal,
+        });
+        text = await readRewrite(
+          response,
+          (value) => {
+            $("rewrite-output").textContent = value;
+          },
+          controller.signal,
+        );
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+    suggestion = { draftId: draft.id, original, originalMode, text };
+    $("rewrite-output").textContent = text;
+    $("use-rewrite").disabled = false;
+    $("ai-status").textContent = "Rewrite ready. Review it before accepting.";
+  } catch (error) {
+    suggestion = null;
+    $("use-rewrite").disabled = true;
+    $("ai-status").textContent = controller.signal.aborted
+      ? controller.signal.reason === "timeout"
+        ? "Rewrite timed out. Try a shorter section. Your draft is unchanged."
+        : "Rewrite cancelled. Your draft is unchanged."
+      : browser
+        ? error.message
+        : connectionError(error);
+    if (!controller.signal.aborted) notify($("ai-status").textContent, true);
+  } finally {
+    rewriteController = null;
+    $("rewrite").disabled = false;
+    $("cancel-rewrite").hidden = true;
+    syncEngineControls();
+    if (usingBrowser() && !browserAI.ready) {
+      $("ai-badge").textContent = "Browser AI · free";
+      $("ai-status").textContent += " Load browser AI to try again.";
+    }
+  }
+};
+$("cancel-rewrite").onclick = () => rewriteController?.abort();
+$("discard-rewrite").onclick = () => {
+  rewriteController?.abort();
+  suggestion = null;
+  $("use-rewrite").disabled = true;
+  $("rewrite-panel").hidden = true;
+  $("ai-status").textContent = "Suggestion discarded. Your draft is unchanged.";
+};
+$("use-rewrite").onclick = () => {
+  if (!suggestion) return;
+  const d = current();
+  if (
+    d.id !== suggestion.draftId ||
+    d.text !== suggestion.original ||
+    d.mode !== suggestion.originalMode
+  ) {
+    notify(
+      "The draft changed while the rewrite was running. Your current text is safe. Run a new rewrite for this version.",
+      true,
+    );
+    return;
+  }
+  const previous = { text: d.text, baseline: d.baseline, note: d.note };
+  d.text = suggestion.text;
+  d.baseline = suggestion.text;
+  d.note = "";
+  d.updated = Date.now();
+  const acceptedText = d.text;
+  suggestion = null;
+  $("rewrite-panel").hidden = true;
+  changed();
+  renderDraft();
+  $("ai-status").textContent =
+    "Rewrite accepted. Your edits will guide the next one.";
+  notifyUndo(
+    "Rewrite accepted. Edit it to sound right, then choose Save edit & learn.",
+    () => {
+      if (
+        !state.drafts.includes(d) ||
+        d.text !== acceptedText ||
+        d.baseline !== acceptedText ||
+        d.note
+      ) {
+        notify(
+          "You have edited this draft since accepting. Undo will not replace your newer writing.",
+          true,
+        );
+        return false;
+      }
+      Object.assign(d, previous);
+    },
+  );
+  $("editor").focus();
+};
+// Voice evidence is sent only to loopback Ollama when the user requests a rewrite.
+for (const id of ["mode", "ai-model", "theme-select"]) enhanceSelect(id);
+init();
+
+    </script>
+  </body>
+</html>

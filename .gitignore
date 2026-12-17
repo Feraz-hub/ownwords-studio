@@ -1,0 +1,9 @@
+dist/
+site.tar.gz
+
+.playwright-mcp/
+.impeccable/review/
+*.tar.gz
+.env*
+!.env.example
+node_modules/
