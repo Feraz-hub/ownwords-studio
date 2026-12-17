@@ -1,7 +1,7 @@
-const CACHE = "ownwords-b85280074a41";
+const CACHE = "ownwords-43cce61ba61b";
 const ASSETS = [
   "./",
-  "./voice-ai-0c052690a02a.js",
+  "./voice-ai-069050f86576.js",
   "./select-controls-e94549350ecf.js",
   './browser-ai-5b010f77d549.js',
   "./fonts/figtree-variable.ttf",

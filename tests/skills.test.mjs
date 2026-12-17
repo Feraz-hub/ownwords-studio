@@ -21,3 +21,24 @@ test("meaning checks and retention are distinct from voice similarity",()=>{
  assert.deepEqual(meaningChecks("I might not pay 500.","I will pay 50."),["numbers","negation","certainty"]);
  assert.deepEqual(wordsKept("I like it.","I like like like."),{kept:2,total:3});
 });
+
+import {sections, protectedChanges, argumentHabits} from "../ui/voice-ai.js";
+test("long research sections reassemble without losing spacing or citations",()=>{
+ const text=("  Why does this matter? For example, the study might be wrong [7].\n\n").repeat(1000);
+ for(const limit of [1500,4000]){
+  const parts=sections(text,limit);
+  assert.ok(parts.length>10 && parts.every(p=>p.body.length<=limit));
+  assert.equal(parts.map(p=>p.prefix+p.body+p.suffix).join(""),text);
+ }
+ assert.ok(protectedChanges("A claim (Lee, 2020).","A claim (Ali, 2020).").includes("citations or quotations"));
+});
+test("argument flow needs separate examples and respects muted skills",()=>{
+ const samples=[{text:"Is that fair? For example, consider the cost."},{text:"Why wait? For instance, the bridge is closed."}];
+ assert.equal(argumentHabits(samples.slice(0,1),[]).length,0);
+ const skill=argumentHabits(samples,[])[0];
+ assert.match(skill.rule,/question → example/);
+ const draft={text:"The next issue.",previous:"Previous paragraph.",mode:"Everyday"};
+ const prompt=buildRewriteRequest({samples,edits:[],preferences:"",disabledSkills:[skill.id]},draft,BROWSER_MODEL).messages[0].content;
+ assert.doesNotMatch(prompt,/question → example/);
+ assert.match(prompt,/Previous paragraph/);
+});

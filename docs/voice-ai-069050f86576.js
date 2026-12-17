@@ -83,6 +83,8 @@ export function buildRewriteRequest(workspace, draft, model = MODEL) {
   const evidence = selectEvidence(workspace, draft, model === BROWSER_MODEL);
   const skills = learnSkills(workspace).filter(s=>!workspace.disabledSkills?.includes(s.id));
   if (skills.length) evidence.preferences += "\nObserved habits (explicit preferences take priority, preserve negation and uncertainty): " + skills.map(s=>s.rule).join(" ");
+  if(draft.previous) evidence.preferences += "\nPrevious passage ending for continuity only. Do not repeat it: " + draft.previous.slice(-200);
+
   const directDraft = applyPreferences(draft.text, evidence.preferences);
   const request = {
     model,
@@ -155,6 +157,7 @@ export function buildRewriteRequest(workspace, draft, model = MODEL) {
       { role: "user", content: "Rewrite in my voice. Follow the style preferences and preferred edits above. Writing mode: " + draft.mode + "\nDraft:\n" + directDraft },
     ];
   }
+  request.messages[0].content += "\nKeep claims, reasons, counterarguments, quotes and citations. Never invent evidence.";
   return request;
 }
 export async function readRewrite(response, onText, signal) {
@@ -311,5 +314,60 @@ export function learnSkills({samples,edits}) {
     const n=pairs.filter(e=>fn(e.before,e.after)).length;
     if(n>=2 && n/pairs.length>=.5)add(id,group,rule,n+" of "+pairs.length+" distinct revisions");
   }
-  return skills;
+  return [...argumentHabits(samples,edits), ...skills];
+}
+
+export function argumentHabits(samples,edits){
+  const docs=new Set([...samples.map(s=>s.text),...edits.slice(-12).map(e=>e.after)].map(t=>t.trim().toLowerCase()));
+  const counts=new Map();
+  const cues=[
+    ["question",/\?$/],["example",/^(for example|for instance|take |consider |like when)/],
+    ["contrast",/^(but |yet |however|still,|although |even though |on the other hand)/],
+    ["reason",/^(because |this is because|the reason|that['’]s because|since )/],
+    ["result",/^(so |therefore|as a result|that means|this means|that['’]s why)/],
+    ["evidence",/^(according to|research shows|the data|a study|the study)/],
+    ["position",/^(i think|i believe|to me|in my view|i would argue|my point)/]
+  ];
+  for(const doc of docs){
+    const seen=new Set();
+    for(const paragraph of doc.split(/\n+/)){
+      let prior="";
+      for(const sentence of paragraph.trim().split(/(?<=[.!?])\s+/)){
+        const role=cues.find(([,re])=>re.test(sentence))?.[0]||"statement";
+        if(prior && prior!==role)seen.add(prior+" → "+role);
+        prior=role;
+      }
+    }
+    for(const pair of seen)counts.set(pair,(counts.get(pair)||0)+1);
+  }
+  return [...counts].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([pair,n])=>({id:"argument-"+pair,group:"Argument flow",rule:"Prefer "+pair+" when supported by the draft.",why:n+" distinct samples or revisions"}));
+}
+export function sections(text,limit){
+  const parts=[];
+  let offset=0;
+  while(offset<text.length){
+    const rest=text.slice(offset,offset+limit);
+    let end=rest.length;
+    if(offset+end<text.length){
+      const last=re=>Array.from(rest.matchAll(re)).at(-1)?.index||0;
+      const boundary=[last(/\n\s*\n/g),last(/(?<=[.!?])\s/g),last(/\s/g)].find(i=>i>limit*.4);
+      if(boundary)end=boundary;
+      else if(/[\uD800-\uDBFF]/.test(rest.at(-1)))end--;
+    }
+    const raw=rest.slice(0,end);
+    offset+=end;
+    const gap=text.slice(offset).match(/^\s*/)[0];
+    offset+=gap.length;
+    const body=raw.trim(), start=raw.indexOf(body);
+    parts.push({body,prefix:raw.slice(0,start),suffix:raw.slice(start+body.length)+gap});
+  }
+  return parts;
+}
+export function protectedChanges(source,result){
+  const changes=meaningChecks(source,result);
+  const anchors=t=>(t.match(/https?:\/\/[^\s]+|\[[^\]\n]+\]|\([^()\n]*\b(?:19|20)\d{2}[a-z]?[^()\n]*\)|“[^”]+”|"[^"\n]+"/g)||[]).join("\n");
+  if(anchors(source)!==anchors(result))changes.push("citations or quotations");
+  if(tokens(result).length<tokens(source).length*.55)changes.push("possible omission");
+  return changes;
 }

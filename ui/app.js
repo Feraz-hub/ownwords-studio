@@ -9,6 +9,7 @@ import {
   OLLAMA_URL,
   applyPreferences,
   voiceMatch, wordsKept, meaningChecks, learnSkills,
+  sections, protectedChanges,
   buildRewriteRequest,
   readRewrite,
   selectEvidence,
@@ -272,7 +273,7 @@ function updateDraftInfo() {
   const count = words(d.text).length;
   const limit = $("ai-model").value === BROWSER_MODEL ? 1500 : 4000;
   $("word-count").textContent = count + (count === 1 ? " word" : " words") +
-    " · " + (d.text.length > limit ? (d.text.length - limit) + (d.text.length === limit + 1 ? " character over limit" : " characters over limit") :
+    " · " + (d.text.length > limit ? sections(d.text,limit).length+" sections" :
       d.text.length + "/" + limit + " characters");
   $("baseline-hint").textContent =
     d.baseline === null
@@ -792,7 +793,7 @@ function renderSkills() {
   const area=$("skills");
   area.replaceChildren();
   if(!skills.length) area.textContent="Add two samples of at least ten words or save two similar corrections to reveal patterns.";
-  for(const group of ["Language","Sentence structure","Punctuation","Meaning"]){
+  for(const group of ["Argument flow","Language","Sentence structure","Punctuation","Meaning"]){
     const items=skills.filter(s=>s.group===group);
     if(!items.length)continue;
     const heading=document.createElement("h4");
@@ -828,7 +829,7 @@ function updateGuide() {
   const limit = usingBrowser() ? 1500 : 4000;
   const tasks = [
     [state.samples.length || state.preferences.trim() || state.edits.length, "Add a sample or style preference"],
-    [draft.text.trim() && draft.text.length <= limit, "Write up to " + limit.toLocaleString("en-US") + " characters"],
+    [draft.text.trim(), "Write or paste a draft"],
     ...(usingBrowser() ? [[browserAI.ready, "Load browser AI"]] : []),
     [state.edits.length, "Revise a suggestion and save your edit (optional)"],
   ];
@@ -1005,7 +1006,8 @@ $("rewrite").onclick = async () => {
     edits: state.edits.slice(),
     preferences: state.preferences,
   };
-  const draftSnapshot = { text: original, mode: originalMode };
+  const parts = sections(original,usingBrowser()?1500:4000);
+  const draftSnapshot = { text: parts.find(p=>p.body)?.body || "", mode: originalMode };
   const browser = usingBrowser();
   if (browser && !browserAI.ready) {
     notify(
@@ -1040,7 +1042,6 @@ $("rewrite").onclick = async () => {
     : "Checking local Ollama…";
   try {
     const selectedModel = browser ? BROWSER_MODEL : await checkModel();
-    request = buildRewriteRequest(voiceSnapshot, draftSnapshot, selectedModel);
     if (controller.signal.aborted)
       throw new DOMException("Cancelled", "AbortError");
     const evidence = selectEvidence(voiceSnapshot, draftSnapshot, browser);
@@ -1055,14 +1056,21 @@ $("rewrite").onclick = async () => {
     $("ai-status").textContent = browser
       ? "Rewriting in this browser… speed depends on your device."
       : "Rewriting locally… this computer may take a few minutes.";
-    const timeout = setTimeout(() => controller.abort("timeout"), 600000);
     let text;
+    let assembled="";
+    const retained=[];
+    for(const [index,part] of parts.entries()){
+    if(controller.signal.aborted) throw new DOMException("Cancelled","AbortError");
+    if(!part.body){assembled+=part.prefix+part.suffix;continue;}
+    if(parts.length>1) $("ai-status").textContent="Rewriting section "+(index+1)+" of "+parts.length+"…";
+    request=buildRewriteRequest(voiceSnapshot,{text:part.body,mode:originalMode,previous:assembled.slice(-200)},selectedModel);
+    const timeout = setTimeout(() => controller.abort("timeout"), 600000);
     try {
       if (browser) {
         text = await browserAI.rewrite(request.messages, {
           signal: controller.signal,
           onText: (value) => {
-            $("rewrite-output").textContent = value;
+            $("rewrite-output").textContent = assembled+part.prefix+value;
           },
         });
       } else {
@@ -1075,7 +1083,7 @@ $("rewrite").onclick = async () => {
         text = await readRewrite(
           response,
           (value) => {
-            $("rewrite-output").textContent = value;
+            $("rewrite-output").textContent = assembled+part.prefix+value;
           },
           controller.signal,
         );
@@ -1084,13 +1092,21 @@ $("rewrite").onclick = async () => {
       clearTimeout(timeout);
     }
     text = applyPreferences(text, voiceSnapshot.preferences);
+    const risks=protectedChanges(part.body,text);
+    if(parts.length>1 && risks.length){
+      retained.push((index+1)+" ("+risks.join(", ")+")");
+      text=part.body;
+    }
+    assembled+=part.prefix+text+part.suffix;
+    }
+    text=assembled;
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;
     const match=voiceMatch(voiceSnapshot.samples,voiceSnapshot.edits,text);
     $("match").textContent=match ? match.percent+"% voice match · "+Object.entries(match.scores).map(([name,v])=>name+" "+Math.round(v*100)+"%").join(" · ")+". Equal average of available style measures. Review meaning separately." : "For a voice comparison, use two other samples totalling 150+ words and a rewrite of 30+ words.";
-    const checks=meaningChecks(original,text);
-    $("ai-status").textContent = checks.length
+    const checks=protectedChanges(original,text);
+    $("ai-status").textContent = retained.length ? "Kept original sections for review: "+retained.join("; ") : checks.length
       ? "Check possible changes in "+checks.join(", ")+" before accepting."
       : original.trim() === text.trim()
         ? "The model returned your draft unchanged. Try a more specific style preference."
