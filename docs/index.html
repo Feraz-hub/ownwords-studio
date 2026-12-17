@@ -1622,6 +1622,24 @@ header {
   order: -1;
 }
 
+/* Manuscript and margin notes */
+#title, #editor, .profile h2, main h1 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+#title, main h1 {font-weight: 500; letter-spacing: -.035em}
+#editor {font-size: 1.15rem; line-height: 1.78}
+#guide {grid-column: 1/-1; border-block: 1px solid var(--line); margin: 12px 0 22px; padding: 14px 0; font-size: .9rem; line-height: 1.45}
+#guide summary {cursor:pointer; font-weight:650; color:var(--green)}
+#steps {float:right; font-variant-numeric:tabular-nums}
+#tasks {list-style:none; padding:0; margin:12px 0 16px}
+#tasks li {margin:8px 0;padding-left:1.25em;text-indent:-1.25em}
+#tasks .done {color:var(--green)}
+#essays p {color:var(--muted)}
+#essays .topic {display:block; width:100%; background:none; color:var(--ink); font:italic 1.05rem/1.4 Georgia,serif; text-align:left; padding:10px 0; border:0; border-top:1px solid var(--line);border-radius:0}
+#essays .topic:hover {color:var(--green); text-decoration:underline}
+#keep-sample {width:100%;margin-top:10px}
+.document-tools {flex-wrap:wrap}
+
     </style>
   </head>
   <body>
@@ -1754,7 +1772,7 @@ header {
           <div class="page-heading">
             <div>
               <h1>Writing desk</h1>
-              <p>Add a sample or style preference before your first rewrite.</p>
+              <p>Write a draft, then compare it with a suggested revision.</p>
             </div>
             <span class="badge" id="ai-badge">Local AI · free</span>
           </div>
@@ -1932,6 +1950,18 @@ header {
           <span class="profile-label">Voice profile</span>
           <span class="small-label">From your writing</span>
         </div>
+        <details id="guide" open>
+          <summary>First rewrite <span id="steps"></span></summary>
+          <ol id="tasks"></ol>
+          <details id="essays">
+            <summary>Three essays to try</summary>
+            <p>Pick a title to open a new draft. Aim for 150–250 words in your natural voice. One sample is enough to start.</p>
+            <button class="topic">The day I changed my mind</button>
+            <button class="topic">A rule at school I would change</button>
+            <button class="topic">What my street sounds like at six</button>
+            <button id="keep-sample">Save this draft as a sample</button>
+          </details>
+        </details>
         <div id="profile-content"></div>
         <hr />
         <label for="preferences">Your style preferences</label>
@@ -1964,7 +1994,7 @@ import {
   buildRewriteRequest,
   readRewrite,
   selectEvidence,
-} from "./voice-ai-3b6a9b732413.js";
+} from "./voice-ai-10759e7842cb.js";
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? "").replace(
@@ -2219,6 +2249,7 @@ function renderDraft() {
   updateDraftInfo();
 }
 function updateDraftInfo() {
+  updateGuide();
   const d = current();
   const count = words(d.text).length;
   const limit = $("ai-model").value === BROWSER_MODEL ? 1500 : 4000;
@@ -2256,6 +2287,7 @@ function analyse(text) {
   };
 }
 function renderProfile() {
+  updateGuide();
   const text = state.samples.map((s) => s.text).join("\n\n"),
     a = analyse(text);
   let html = "";
@@ -2501,6 +2533,7 @@ for (const [field, key] of [
   });
 $("preferences").addEventListener("input", () => {
   state.preferences = $("preferences").value;
+  updateGuide();
   changed();
 });
 $("ai-model").addEventListener("change", () => {
@@ -2718,7 +2751,39 @@ let rewriteController = null,
 const browserAI = new BrowserAI();
 let browserLoadController = null;
 const usingBrowser = () => $("ai-model").value === BROWSER_MODEL;
+function updateGuide() {
+  const draft = current();
+  const limit = usingBrowser() ? 1500 : 4000;
+  const tasks = [
+    [state.samples.length || state.preferences.trim() || state.edits.length, "Add a sample or style preference"],
+    [draft.text.trim() && draft.text.length <= limit, "Write up to " + limit.toLocaleString("en-US") + " characters"],
+    ...(usingBrowser() ? [[browserAI.ready, "Load browser AI"]] : []),
+    [state.edits.length, "Revise a suggestion and save your edit (optional)"],
+  ];
+  const required = tasks.slice(0,-1);
+  $("steps").textContent = required.filter(([ok])=>ok).length + "/" + required.length;
+  $("tasks").replaceChildren(...tasks.map(([ok,label])=>{
+    const item = document.createElement("li");
+    item.textContent = (ok ? "✓  " : "○  ") + label;
+    item.classList.toggle("done", Boolean(ok));
+    return item;
+  }));
+  $("keep-sample").disabled = !draft.text.trim() || state.samples.some(s=>s.text === draft.text.trim());
+}
+for (const button of document.querySelectorAll(".topic")) button.onclick = () => {
+  $("new").click();
+  $("title").value = button.textContent;
+  $("title").dispatchEvent(new Event("input"));
+  $("editor").focus();
+};
+$("keep-sample").onclick = () => {
+  const d = current();
+  if (!d.text.trim() || new Blob([d.text]).size > 200000)
+    return notify("Use a nonempty draft under 200 KB.", true);
+  addSamples([{title:d.title.trim() || "Essay",text:d.text.trim()}]);
+};
 function syncEngineControls() {
+  updateDraftInfo();
   const browser = usingBrowser();
   $("browser-disclosure").hidden = !browser;
   $("connect-ai").textContent = browser
@@ -2941,7 +3006,12 @@ $("rewrite").onclick = async () => {
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;
-    $("ai-status").textContent = "Rewrite ready. Review it before accepting.";
+    const numbers = value => (value.match(/\d+(?:[.,:]\d+)*/g) || []).sort().join("|");
+    $("ai-status").textContent = numbers(original) !== numbers(text)
+      ? "Numbers changed. Check the suggestion against your draft before accepting."
+      : original.trim() === text.trim()
+        ? "The model returned your draft unchanged. Try a more specific style preference."
+        : "Rewrite ready. Review it before accepting.";
   } catch (error) {
     suggestion = null;
     $("use-rewrite").disabled = true;

@@ -110,3 +110,9 @@ test("a late error from a terminated worker cannot cancel a newer load", async (
     globalThis.Worker = original;
   }
 });
+
+test("a long essay can contribute an example beyond its opening", () => {
+  const state = {samples:[{text:"The opening. ".repeat(100)+"Our ferry crossed the lagoon at noon."}],edits:[],preferences:""};
+  const evidence = selectEvidence(state,{text:"The ferry crossed the lagoon."},true);
+  assert.match(evidence.samples[0].text,/ferry crossed the lagoon/);
+});

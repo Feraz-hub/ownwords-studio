@@ -157,7 +157,7 @@
           <div class="page-heading">
             <div>
               <h1>Writing desk</h1>
-              <p>Add a sample or style preference before your first rewrite.</p>
+              <p>Write a draft, then compare it with a suggested revision.</p>
             </div>
             <span class="badge" id="ai-badge">Local AI · free</span>
           </div>
@@ -335,6 +335,18 @@
           <span class="profile-label">Voice profile</span>
           <span class="small-label">From your writing</span>
         </div>
+        <details id="guide" open>
+          <summary>First rewrite <span id="steps"></span></summary>
+          <ol id="tasks"></ol>
+          <details id="essays">
+            <summary>Three essays to try</summary>
+            <p>Pick a title to open a new draft. Aim for 150–250 words in your natural voice. One sample is enough to start.</p>
+            <button class="topic">The day I changed my mind</button>
+            <button class="topic">A rule at school I would change</button>
+            <button class="topic">What my street sounds like at six</button>
+            <button id="keep-sample">Save this draft as a sample</button>
+          </details>
+        </details>
         <div id="profile-content"></div>
         <hr />
         <label for="preferences">Your style preferences</label>

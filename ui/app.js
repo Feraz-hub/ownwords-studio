@@ -265,6 +265,7 @@ function renderDraft() {
   updateDraftInfo();
 }
 function updateDraftInfo() {
+  updateGuide();
   const d = current();
   const count = words(d.text).length;
   const limit = $("ai-model").value === BROWSER_MODEL ? 1500 : 4000;
@@ -302,6 +303,7 @@ function analyse(text) {
   };
 }
 function renderProfile() {
+  updateGuide();
   const text = state.samples.map((s) => s.text).join("\n\n"),
     a = analyse(text);
   let html = "";
@@ -547,6 +549,7 @@ for (const [field, key] of [
   });
 $("preferences").addEventListener("input", () => {
   state.preferences = $("preferences").value;
+  updateGuide();
   changed();
 });
 $("ai-model").addEventListener("change", () => {
@@ -764,7 +767,39 @@ let rewriteController = null,
 const browserAI = new BrowserAI();
 let browserLoadController = null;
 const usingBrowser = () => $("ai-model").value === BROWSER_MODEL;
+function updateGuide() {
+  const draft = current();
+  const limit = usingBrowser() ? 1500 : 4000;
+  const tasks = [
+    [state.samples.length || state.preferences.trim() || state.edits.length, "Add a sample or style preference"],
+    [draft.text.trim() && draft.text.length <= limit, "Write up to " + limit.toLocaleString("en-US") + " characters"],
+    ...(usingBrowser() ? [[browserAI.ready, "Load browser AI"]] : []),
+    [state.edits.length, "Revise a suggestion and save your edit (optional)"],
+  ];
+  const required = tasks.slice(0,-1);
+  $("steps").textContent = required.filter(([ok])=>ok).length + "/" + required.length;
+  $("tasks").replaceChildren(...tasks.map(([ok,label])=>{
+    const item = document.createElement("li");
+    item.textContent = (ok ? "✓  " : "○  ") + label;
+    item.classList.toggle("done", Boolean(ok));
+    return item;
+  }));
+  $("keep-sample").disabled = !draft.text.trim() || state.samples.some(s=>s.text === draft.text.trim());
+}
+for (const button of document.querySelectorAll(".topic")) button.onclick = () => {
+  $("new").click();
+  $("title").value = button.textContent;
+  $("title").dispatchEvent(new Event("input"));
+  $("editor").focus();
+};
+$("keep-sample").onclick = () => {
+  const d = current();
+  if (!d.text.trim() || new Blob([d.text]).size > 200000)
+    return notify("Use a nonempty draft under 200 KB.", true);
+  addSamples([{title:d.title.trim() || "Essay",text:d.text.trim()}]);
+};
 function syncEngineControls() {
+  updateDraftInfo();
   const browser = usingBrowser();
   $("browser-disclosure").hidden = !browser;
   $("connect-ai").textContent = browser
@@ -987,7 +1022,12 @@ $("rewrite").onclick = async () => {
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;
-    $("ai-status").textContent = "Rewrite ready. Review it before accepting.";
+    const numbers = value => (value.match(/\d+(?:[.,:]\d+)*/g) || []).sort().join("|");
+    $("ai-status").textContent = numbers(original) !== numbers(text)
+      ? "Numbers changed. Check the suggestion against your draft before accepting."
+      : original.trim() === text.trim()
+        ? "The model returned your draft unchanged. Try a more specific style preference."
+        : "Rewrite ready. Review it before accepting.";
   } catch (error) {
     suggestion = null;
     $("use-rewrite").disabled = true;

@@ -1595,3 +1595,21 @@ header {
 .rewrite-actions[data-engine-state="idle"] #connect-ai {
   order: -1;
 }
+
+/* Manuscript and margin notes */
+#title, #editor, .profile h2, main h1 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+#title, main h1 {font-weight: 500; letter-spacing: -.035em}
+#editor {font-size: 1.15rem; line-height: 1.78}
+#guide {grid-column: 1/-1; border-block: 1px solid var(--line); margin: 12px 0 22px; padding: 14px 0; font-size: .9rem; line-height: 1.45}
+#guide summary {cursor:pointer; font-weight:650; color:var(--green)}
+#steps {float:right; font-variant-numeric:tabular-nums}
+#tasks {list-style:none; padding:0; margin:12px 0 16px}
+#tasks li {margin:8px 0;padding-left:1.25em;text-indent:-1.25em}
+#tasks .done {color:var(--green)}
+#essays p {color:var(--muted)}
+#essays .topic {display:block; width:100%; background:none; color:var(--ink); font:italic 1.05rem/1.4 Georgia,serif; text-align:left; padding:10px 0; border:0; border-top:1px solid var(--line);border-radius:0}
+#essays .topic:hover {color:var(--green); text-decoration:underline}
+#keep-sample {width:100%;margin-top:10px}
+.document-tools {flex-wrap:wrap}
