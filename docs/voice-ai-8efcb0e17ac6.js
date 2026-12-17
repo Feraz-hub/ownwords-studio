@@ -8,6 +8,11 @@ export const modelLabel = (model) =>
       ? "Qwen3 1.7B"
       : "Qwen3.5 2B";
 export const OLLAMA_URL = "http://127.0.0.1:11434";
+export function applyPreferences(text, preferences) {
+  if (!/\b(?:skip|avoid|remove|no) formal (?:openings|introductions)\b/i.test(preferences)) return text;
+  return text.replace(/^([ \t]*)(?:i (?:would like to|want to) (?:inform|let) you (?:know )?that|please (?:be advised|note) that|this is to (?:inform|notify) you that|i am writing to (?:inform|tell) you that)\s+(\p{L})/gimu,
+    (full, space, first) => space + (/\blowercase\b/i.test(preferences) ? first : first.toUpperCase()));
+}
 const terms = (text) =>
   new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []);
 export function selectEvidence(workspace, draft, compact = false) {
@@ -76,6 +81,7 @@ export function buildRewriteRequest(workspace, draft, model = MODEL) {
       "Add a writing sample or style preference so the model has evidence of your voice.",
     );
   const evidence = selectEvidence(workspace, draft, model === BROWSER_MODEL);
+  const directDraft = applyPreferences(draft.text, evidence.preferences);
   const request = {
     model,
     stream: true,
@@ -144,7 +150,7 @@ export function buildRewriteRequest(workspace, draft, model = MODEL) {
         { role: "user", content: "Rewrite this draft. Editing preference: " + e.reason + "\n" + e.before },
         { role: "assistant", content: e.after },
       ]),
-      { role: "user", content: "Rewrite in my voice. Follow the style preferences and preferred edits above. Writing mode: " + draft.mode + "\nDraft:\n" + draft.text },
+      { role: "user", content: "Rewrite in my voice. Follow the style preferences and preferred edits above. Writing mode: " + draft.mode + "\nDraft:\n" + directDraft },
     ];
   }
   return request;

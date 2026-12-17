@@ -7,6 +7,7 @@ import {
   modelLabel,
   COMPATIBLE_MODELS,
   OLLAMA_URL,
+  applyPreferences,
   buildRewriteRequest,
   readRewrite,
   selectEvidence,
@@ -1019,6 +1020,7 @@ $("rewrite").onclick = async () => {
     } finally {
       clearTimeout(timeout);
     }
+    text = applyPreferences(text, voiceSnapshot.preferences);
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;

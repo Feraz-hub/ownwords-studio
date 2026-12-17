@@ -116,3 +116,12 @@ test("a long essay can contribute an example beyond its opening", () => {
   const evidence = selectEvidence(state,{text:"The ferry crossed the lagoon."},true);
   assert.match(evidence.samples[0].text,/ferry crossed the lagoon/);
 });
+
+test("formal introductions are removed only on request, preserving the actual claim", () => {
+  const state = {samples:[],edits:[],preferences:"Keep my tone."};
+  const draft = {text:"Please note that the ferry may leave at 4pm.",mode:"Everyday"};
+  const prompt = () => buildRewriteRequest(state,draft,BROWSER_MODEL).messages.at(-1).content;
+  assert.ok(prompt().endsWith(draft.text));
+  state.preferences = "Skip formal openings.";
+  assert.ok(prompt().endsWith("The ferry may leave at 4pm."));
+});

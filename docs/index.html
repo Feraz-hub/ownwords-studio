@@ -1991,10 +1991,11 @@ import {
   modelLabel,
   COMPATIBLE_MODELS,
   OLLAMA_URL,
+  applyPreferences,
   buildRewriteRequest,
   readRewrite,
   selectEvidence,
-} from "./voice-ai-10759e7842cb.js";
+} from "./voice-ai-8efcb0e17ac6.js";
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? "").replace(
@@ -3003,6 +3004,7 @@ $("rewrite").onclick = async () => {
     } finally {
       clearTimeout(timeout);
     }
+    text = applyPreferences(text, voiceSnapshot.preferences);
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;
