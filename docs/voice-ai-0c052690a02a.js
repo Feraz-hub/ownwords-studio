@@ -81,6 +81,8 @@ export function buildRewriteRequest(workspace, draft, model = MODEL) {
       "Add a writing sample or style preference so the model has evidence of your voice.",
     );
   const evidence = selectEvidence(workspace, draft, model === BROWSER_MODEL);
+  const skills = learnSkills(workspace).filter(s=>!workspace.disabledSkills?.includes(s.id));
+  if (skills.length) evidence.preferences += "\nObserved habits (explicit preferences take priority, preserve negation and uncertainty): " + skills.map(s=>s.rule).join(" ");
   const directDraft = applyPreferences(draft.text, evidence.preferences);
   const request = {
     model,
@@ -209,4 +211,105 @@ export async function readRewrite(response, onText, signal) {
   if (!text.trim())
     throw new Error("The model returned no rewrite. Try a shorter section.");
   return text.trim();
+}
+
+const tokens = text => text.toLowerCase().replaceAll("’","'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu) || [];
+function features(text) {
+  const list = tokens(text);
+  const sentences = text.split(/[.!?]+\s*|\n+/).map(tokens).filter(s=>s.length);
+  const groups = [new Map(),new Map(),new Map()];
+  const add = (i,key) => groups[i].set(key,(groups[i].get(key)||0)+1);
+  for (const sentence of sentences) {
+    add(0,sentence[0]);
+    for(let i=0;i<sentence.length;i++){
+      add(1,sentence[i]);
+      if(i) add(2,sentence[i-1]+" "+sentence[i]);
+    }
+  }
+  const starts=new Set(sentences.filter(s=>s.length>=2).map(s=>s.slice(0,2).join(" ")));
+  return {groups, starts, rhythm:[list.length/Math.max(1,sentences.length),
+    list.filter(w=>w.includes("'")).length/list.length,
+    (text.match(/[,;:!?]/g)||[]).length/list.length]};
+}
+export function voiceMatch(samples, edits, output) {
+  const unique = [...new Set(samples.map(s=>s.text.trim()))].filter(t=>t && t!==output.trim());
+  if(unique.length<2 || tokens(unique.join(" ")).length<150 || tokens(output).length<30) return null;
+  const refs = [...new Set([...unique,...edits.slice(-10).map(e=>e.after.trim())])]
+    .filter(t=>t && t!==output.trim() && tokens(t).length).map(features);
+  const target=features(output);
+  const scores={};
+  for(const [i,label] of ["Openings","Vocabulary","Phrases"].entries()){
+    const shared = new Map();
+    for(const ref of refs) for(const key of ref.groups[i].keys()) shared.set(key,(shared.get(key)||0)+1);
+    const keys=[...shared.keys()].filter(k=>shared.get(k)>=2);
+    if(!keys.length) continue;
+    const totals=refs.map(r=>[...r.groups[i].values()].reduce((a,b)=>a+b,0)||1);
+    let dot=0,a=0,b=0;
+    for(const k of keys){
+      const x=refs.reduce((sum,r,j)=>sum+(r.groups[i].get(k)||0)/totals[j],0)/refs.length;
+      const y=target.groups[i].get(k)||0;
+      dot+=x*y;a+=x*x;b+=y*y;
+    }
+    scores[label]=b?dot/Math.sqrt(a*b):0;
+  }
+  scores.Rhythm = target.rhythm.reduce((sum,x,i)=>{
+    const y=refs.reduce((n,r)=>n+r.rhythm[i],0)/refs.length;
+    return sum+1-Math.abs(x-y)/Math.max(x,y,[1,.03,.05][i]);
+  },0)/3;
+  const values=Object.values(scores);
+  return {percent:Math.round(100*values.reduce((a,b)=>a+b,0)/values.length),scores};
+}
+export function wordsKept(before,after){
+  const counts=new Map(), original=tokens(before);
+  for(const word of original) counts.set(word,(counts.get(word)||0)+1);
+  let kept=0;
+  for(const word of tokens(after)) if(counts.get(word)>0){kept++;counts.set(word,counts.get(word)-1);}
+  return {kept,total:original.length};
+}
+export function meaningChecks(before,after){
+  const flags=[];
+  const values=(s,re)=>(s.toLowerCase().replaceAll("’","'").match(re)||[]).sort().join("|");
+  for(const [name,re] of [
+    ["numbers",/\d+(?:[.,:]\d+)*(?:am|pm|%)?/g],
+    ["negation",/\b(?:no|not|never|without|none|nobody|nothing|neither|cannot|\w+n't)\b/g],
+    ["certainty",/\b(?:might|may|maybe|could|possibly|probably|must|will|definitely|perhaps|likely)\b/g]
+  ]) if(values(before,re)!==values(after,re)) flags.push(name);
+  return flags;
+}
+
+export function learnSkills({samples,edits}) {
+  const skills=[];
+  const docs=[...new Set(samples.map(s=>s.text.trim()))].filter(t=>tokens(t).length>=10);
+  const add=(id,group,rule,why)=>skills.push({id,group,rule,why});
+  if(docs.length>=2){
+    const data=docs.map(features);
+    const median=data.map(d=>d.rhythm[0]).sort((a,b)=>a-b)[Math.floor((docs.length-1)/2)];
+    add("length","Sentence structure","Aim for about "+Math.round(median)+" words per sentence.", "Median across "+docs.length+" samples");
+    const pattern=(id,group,rule,fn)=>{
+      const n=docs.filter(fn).length;
+      if(n>=2 && n/docs.length>=.6) add(id,group,rule,n+" of "+docs.length+" samples");
+    };
+    pattern("lower","Language","Use lowercase sentence openings.",t=>/^[a-z]/.test(t)&&!/[.!?]\s+[A-Z]/.test(t));
+    pattern("contract","Language","Use natural contractions.",t=>/['’](?:m|re|ll|ve|d|t)\b/i.test(t));
+    pattern("quiet","Punctuation","Keep exclamation marks rare.",t=>!t.includes("!"));
+    pattern("questions","Punctuation","Keep the writer’s questions conversational.",t=>t.includes("?"));
+    const phrases=new Map();
+    for(const d of data) for(const phrase of d.starts){
+      if(phrase.length<=36 && !/\d/.test(phrase))
+        phrases.set(phrase,(phrases.get(phrase)||0)+1);
+    }
+    for(const [p,n] of [...phrases].sort((a,b)=>b[1]-a[1]).slice(0,2))
+      if(n>=2)add("phrase-"+p,"Language","Use “"+p+"” only where it fits.",n+" samples");
+  }
+  const pairs=[...new Map(edits.map(e=>[e.before.trim(),e])).values()];
+  for(const [id,group,rule,fn] of [
+    ["trim","Sentence structure","Cut extra words while keeping the facts.",(a,b)=>tokens(b).length<tokens(a).length*.8],
+    ["soft","Meaning","Preserve uncertainty. Do not turn a possibility into a promise.",(a,b)=>!(/\b(may|might|could|perhaps|maybe)\b/i.test(a))&&/\b(may|might|could|perhaps|maybe)\b/i.test(b)],
+    ["plain","Language","Skip formal openings.",(a,b)=>/^(please (note|be advised)|i (am writing|would like))/i.test(a)&&! /^(please (note|be advised)|i (am writing|would like))/i.test(b)],
+    ["lessbang","Punctuation","Replace unnecessary exclamation marks with periods.",(a,b)=>a.includes("!")&&!b.includes("!")]
+  ]){
+    const n=pairs.filter(e=>fn(e.before,e.after)).length;
+    if(n>=2 && n/pairs.length>=.5)add(id,group,rule,n+" of "+pairs.length+" distinct revisions");
+  }
+  return skills;
 }

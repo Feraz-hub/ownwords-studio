@@ -237,6 +237,7 @@
             </div>
             <p id="evidence-used" class="fine"></p>
             <pre id="rewrite-output" tabindex="0"></pre>
+            <div id="match" aria-live="polite"></div>
             <div class="rewrite-actions">
               <button id="use-rewrite" disabled>Use this rewrite</button
               ><button id="discard-rewrite" class="quiet">Discard</button>
@@ -338,15 +339,25 @@
         <details id="guide" open>
           <summary>First rewrite <span id="steps"></span></summary>
           <ol id="tasks"></ol>
-          <details id="essays">
-            <summary>Three essays to try</summary>
-            <p>Pick a title to open a new draft. Aim for 150–250 words in your natural voice. One sample is enough to start.</p>
+          <details id="essays" open>
+            <summary>Essay checklist <span id="essay-count"></span></summary>
+            <p>Choose a title to write or resume. Aim for 150–250 words. Save your essay as a sample to tick it off.</p>
             <button class="topic">The day I changed my mind</button>
             <button class="topic">A rule at school I would change</button>
             <button class="topic">What my street sounds like at six</button>
+            <button class="topic">Something everyone likes that I don’t</button>
+            <button class="topic">What I would do with one million naira</button>
             <button id="keep-sample">Save this draft as a sample</button>
           </details>
         </details>
+        <section id="voice-results">
+          <h3>Voice match</h3>
+          <p class="fine" id="score-help"></p>
+          <p id="retention"></p>
+          <details open><summary>Learned skills</summary>
+            <div id="skills"></div>
+          </details>
+        </section>
         <div id="profile-content"></div>
         <hr />
         <label for="preferences">Your style preferences</label>

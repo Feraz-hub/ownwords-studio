@@ -1613,3 +1613,15 @@ header {
 #essays .topic:hover {color:var(--green); text-decoration:underline}
 #keep-sample {width:100%;margin-top:10px}
 .document-tools {flex-wrap:wrap}
+#essay-count {float:right;font-variant-numeric:tabular-nums}
+#essays .topic {display:grid;grid-template-columns:1.35rem 1fr;align-items:baseline}
+#essays .topic::before {content:"○";font:1rem system-ui;color:var(--muted)}
+#essays .topic.complete::before {content:"✓";color:var(--green)}
+#voice-results {grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+#voice-results summary {font-weight:650;cursor:pointer;color:var(--green)}
+#voice-results h4 {margin:15px 0 5px}
+#skills,#retention,#match {font-size:.88rem;line-height:1.5;color:var(--muted);margin-top:10px}
+#skills label {display:block;padding:6px 0 6px 23px;position:relative;font-weight:500;color:var(--ink);cursor:pointer}
+#skills input {position:absolute;left:0;top:9px;accent-color:var(--green);margin:0;width:15px;height:15px}
+#skills small {display:block;color:var(--muted)}
+#match:not(:empty) {border-left:3px solid var(--green);padding:8px 12px;color:var(--ink)}

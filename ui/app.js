@@ -8,6 +8,7 @@ import {
   COMPATIBLE_MODELS,
   OLLAMA_URL,
   applyPreferences,
+  voiceMatch, wordsKept, meaningChecks, learnSkills,
   buildRewriteRequest,
   readRewrite,
   selectEvidence,
@@ -305,6 +306,7 @@ function analyse(text) {
 }
 function renderProfile() {
   updateGuide();
+  renderSkills();
   const text = state.samples.map((s) => s.text).join("\n\n"),
     a = analyse(text);
   let html = "";
@@ -456,6 +458,7 @@ function validState(s) {
   return (
     s &&
     typeof s.preferences === "string" &&
+    (s.disabledSkills === undefined || (Array.isArray(s.disabledSkills) && s.disabledSkills.every(x=>typeof x==="string"))) &&
     Array.isArray(s.samples) &&
     Array.isArray(s.drafts) &&
     s.drafts.length > 0 &&
@@ -576,11 +579,14 @@ $("baseline").onclick = () => {
   const d = current();
   if (!d.text.trim()) return;
   const previous = d.baseline;
+  const wasAI = d.aiBaseline;
+  d.aiBaseline = false;
   d.baseline = d.text;
   changed();
   updateDraftInfo();
   notifyUndo("Starting version saved. Now revise the text above.", () => {
     d.baseline = previous;
+    d.aiBaseline = wasAI;
   });
 };
 $("learn").onclick = () => {
@@ -592,11 +598,13 @@ $("learn").onclick = () => {
     title: d.title,
     mode: d.mode,
     before: d.baseline,
+    fromAI: d.aiBaseline === true,
     after: d.text,
     note: d.note.trim(),
     created: Date.now(),
   });
   d.baseline = d.text;
+  d.aiBaseline = false;
   d.note = "";
   changed();
   renderLists();
@@ -768,6 +776,53 @@ let rewriteController = null,
 const browserAI = new BrowserAI();
 let browserLoadController = null;
 const usingBrowser = () => $("ai-model").value === BROWSER_MODEL;
+const essayKey = title => title.toLowerCase().replace(/[^a-z0-9]/g,"");
+const topicButtons = [...document.querySelectorAll(".topic")];
+function renderSkills() {
+  const completed = new Set(state.samples.filter(s=>s.text.trim()).map(s=>essayKey(s.title)));
+  let done=0;
+  for (const button of topicButtons) {
+    const yes=completed.has(essayKey(button.textContent));
+    button.classList.toggle("complete",yes);
+    button.setAttribute("aria-label",button.textContent+(yes?", completed":", not completed"));
+    if (yes) done++;
+  }
+  $("essay-count").textContent=done+"/5";
+  const skills=learnSkills(state);
+  const area=$("skills");
+  area.replaceChildren();
+  if(!skills.length) area.textContent="Add two samples of at least ten words or save two similar corrections to reveal patterns.";
+  for(const group of ["Language","Sentence structure","Punctuation","Meaning"]){
+    const items=skills.filter(s=>s.group===group);
+    if(!items.length)continue;
+    const heading=document.createElement("h4");
+    heading.textContent=group;
+    area.append(heading);
+    for(const skill of items){
+      const label=document.createElement("label"), box=document.createElement("input"), note=document.createElement("small");
+      box.type="checkbox";
+      box.checked=!state.disabledSkills?.includes(skill.id);
+      box.onchange=()=>{
+        const off=new Set(state.disabledSkills);
+        if(box.checked)off.delete(skill.id);else off.add(skill.id);
+        state.disabledSkills=[...off];
+        changed();
+      };
+      note.textContent=skill.why;
+      label.append(box,skill.rule,note);
+      area.append(label);
+    }
+  }
+  $("score-help").textContent="Compare a rewrite of 30+ words with two or more samples totalling 150+ words and your recent revisions. The score appears with each suggestion.";
+  const last=state.edits.findLastIndex(e=>e.fromAI===true && words(e.before).length>=30);
+  if(last>=0){
+    const comparison=voiceMatch(state.samples,state.edits.slice(0,last),state.edits[last].before);
+    if(comparison) $("score-help").textContent=comparison.percent+"% style similarity for your latest saved AI edit of 30+ words, compared with current samples and earlier revisions. This does not measure meaning.";
+  }
+  const pairs=state.edits.filter(e=>e.fromAI===true).map(e=>wordsKept(e.before,e.after));
+  const total=pairs.reduce((n,p)=>n+p.total,0);
+  $("retention").textContent=total?Math.round(100*pairs.reduce((n,p)=>n+p.kept,0)/total)+"% of AI words kept across "+pairs.length+" saved "+(pairs.length===1?"edit":"edits")+" (ignores order and case).":"Accept a rewrite, revise it and save the edit to measure words kept.";
+}
 function updateGuide() {
   const draft = current();
   const limit = usingBrowser() ? 1500 : 4000;
@@ -788,6 +843,12 @@ function updateGuide() {
   $("keep-sample").disabled = !draft.text.trim() || state.samples.some(s=>s.text === draft.text.trim());
 }
 for (const button of document.querySelectorAll(".topic")) button.onclick = () => {
+  const existing=state.drafts.find(d=>essayKey(d.title)===essayKey(button.textContent));
+  if(existing){
+    active=existing.id;
+    renderLists(); renderDraft(); switchTab("write"); $("editor").focus();
+    return;
+  }
   $("new").click();
   $("title").value = button.textContent;
   $("title").dispatchEvent(new Event("input"));
@@ -939,6 +1000,7 @@ $("rewrite").onclick = async () => {
     original = draft.text,
     originalMode = draft.mode;
   const voiceSnapshot = {
+    disabledSkills: state.disabledSkills,
     samples: state.samples.slice(),
     edits: state.edits.slice(),
     preferences: state.preferences,
@@ -971,6 +1033,7 @@ $("rewrite").onclick = async () => {
   $("use-rewrite").disabled = true;
   $("rewrite-panel").hidden = false;
   $("rewrite-output").textContent = "";
+  $("match").textContent = "";
   $("cancel-rewrite").hidden = false;
   $("ai-status").textContent = browser
     ? "Preparing browser rewrite…"
@@ -1024,9 +1087,11 @@ $("rewrite").onclick = async () => {
     suggestion = { draftId: draft.id, original, originalMode, text };
     $("rewrite-output").textContent = text;
     $("use-rewrite").disabled = false;
-    const numbers = value => (value.match(/\d+(?:[.,:]\d+)*/g) || []).sort().join("|");
-    $("ai-status").textContent = numbers(original) !== numbers(text)
-      ? "Numbers changed. Check the suggestion against your draft before accepting."
+    const match=voiceMatch(voiceSnapshot.samples,voiceSnapshot.edits,text);
+    $("match").textContent=match ? match.percent+"% voice match · "+Object.entries(match.scores).map(([name,v])=>name+" "+Math.round(v*100)+"%").join(" · ")+". Equal average of available style measures. Review meaning separately." : "For a voice comparison, use two other samples totalling 150+ words and a rewrite of 30+ words.";
+    const checks=meaningChecks(original,text);
+    $("ai-status").textContent = checks.length
+      ? "Check possible changes in "+checks.join(", ")+" before accepting."
       : original.trim() === text.trim()
         ? "The model returned your draft unchanged. Try a more specific style preference."
         : "Rewrite ready. Review it before accepting.";
@@ -1074,7 +1139,8 @@ $("use-rewrite").onclick = () => {
     );
     return;
   }
-  const previous = { text: d.text, baseline: d.baseline, note: d.note };
+  const previous = { text: d.text, baseline: d.baseline, note: d.note, aiBaseline:d.aiBaseline };
+  d.aiBaseline = true;
   d.text = suggestion.text;
   d.baseline = suggestion.text;
   d.note = "";
